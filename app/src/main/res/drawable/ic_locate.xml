@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/locate" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-512" android:translateY="-80">
+        <path android:pathData="M531 92C531 95.866 527.866 99 524 99C520.134 99 517 95.866 517 92C517 88.134 520.134 85 524 85C527.866 85 531 88.134 531 92Z"
+            android:strokeColor="#231A1F"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+        <path android:pathData="M524 94.6C525.436 94.6 526.6 93.436 526.6 92C526.6 90.5641 525.436 89.4 524 89.4C522.564 89.4 521.4 90.5641 521.4 92C521.4 93.436 522.564 94.6 524 94.6Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M524 82.5V85M524 99V101.5M514.5 92H517M531 92H533.5"
+            android:strokeColor="#231A1F"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+    </group>
+</vector>

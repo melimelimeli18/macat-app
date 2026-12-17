@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/sparkle" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-752" android:translateY="-32">
+        <path android:pathData="M764 34C764.8 39 766.2 40.6 772 42C766.2 43.4 764.8 45 764 50C763.2 45 761.8 43.4 756 42C761.8 40.6 763.2 39 764 34Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M771 47C771.3 48.8 771.9 49.4 774 49.8C771.9 50.2 771.3 50.8 771 52.6C770.7 50.8 770.1 50.2 768 49.8C770.1 49.4 770.7 48.8 771 47Z"
+            android:fillColor="#231A1F"/>
+    </group>
+</vector>

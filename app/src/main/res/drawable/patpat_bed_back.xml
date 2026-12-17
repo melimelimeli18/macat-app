@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PatPat: empty cat bed, back rim + cushion (from Figma "Illustration / Cat Bed Back", frame 23 PatPat). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="290dp"
+    android:height="181dp"
+    android:viewportWidth="290"
+    android:viewportHeight="181">
+    <path android:pathData="M9.0625,79.6402C9.0625,43.4402 70.6875,19.9102 145,19.9102C219.312,19.9102 280.938,43.4402 280.938,79.6402C280.938,115.84 219.312,139.37 145,139.37C70.6875,139.37 9.0625,115.84 9.0625,79.6402Z"
+        android:fillColor="#DFD3C7" android:strokeColor="#8C7E85" android:strokeWidth="4"/>
+    <path android:pathData="M36.25,63.35C56.1875,41.63 99.6875,30.77 145,30.77C190.312,30.77 233.812,41.63 253.75,63.35"
+        android:strokeColor="#EEEEEE" android:strokeWidth="6" android:strokeLineCap="round"/>
+    <path android:pathData="M34.4375,86.88C34.4375,59.73 85.1875,45.25 145,45.25C204.812,45.25 255.562,59.73 255.562,86.88C255.562,112.22 204.812,126.7 145,126.7C85.1875,126.7 34.4375,112.22 34.4375,86.88Z"
+        android:fillColor="#B2B2B2" android:strokeColor="#A09895" android:strokeWidth="3"/>
+    <path android:pathData="M68.0091,72.1027C65.7503,72.6207 64.5641,69.9296 66.6733,68.9694C86.9526,59.7375 115.371,56.1099 145,56.1099C174.629,56.1099 203.047,59.7375 223.327,68.9694C225.436,69.9296 224.25,72.6207 221.991,72.1027C201.81,67.4741 173.984,65.1599 145,65.1599C116.016,65.1599 88.1905,67.4741 68.0091,72.1027Z"
+        android:fillColor="#807E7A"/>
+    <path android:pathData="M81.5625,90.4999L85.1875,87.7849M106.938,101.36L110.562,98.6449M190.312,97.7399L193.938,95.0249M213.875,86.8799L217.5,84.1649M135.938,81.4499L139.562,78.7349M166.75,106.79L170.375,104.075"
+        android:strokeColor="#A29789" android:strokeWidth="5" android:strokeLineCap="round"/>
+</vector>

@@ -1,0 +1,121 @@
+{
+  "id": "photo-grid6",
+  "name": "6 Cats in {month}",
+  "themeName": "Foto 6 Kotak",
+  "layoutLabel": "Foto · 2 kolom × 3 baris",
+  "order": 1,
+  "style": "grid",
+  "title": "6 Cats in {month}",
+  "background": "#FFF6EA",
+  "titleColor": "#5B3A73",
+  "footerColor": "#B35B3A73",
+  "decor": "",
+  "footer": "",
+  "unit": 360,
+  "story": {
+    "width": 360,
+    "height": 640,
+    "titleY": 320,
+    "titleSize": 26,
+    "titleLineHeight": 30,
+    "footerY": 604,
+    "gap": 0,
+    "slots": [
+      {
+        "cx": 90,
+        "cy": 106.67,
+        "size": 180,
+        "height": 213.33,
+        "rotation": 0
+      },
+      {
+        "cx": 270,
+        "cy": 106.67,
+        "size": 180,
+        "height": 213.33,
+        "rotation": 0
+      },
+      {
+        "cx": 90,
+        "cy": 320,
+        "size": 180,
+        "height": 213.33,
+        "rotation": 0
+      },
+      {
+        "cx": 270,
+        "cy": 320,
+        "size": 180,
+        "height": 213.33,
+        "rotation": 0
+      },
+      {
+        "cx": 90,
+        "cy": 533.33,
+        "size": 180,
+        "height": 213.33,
+        "rotation": 0
+      },
+      {
+        "cx": 270,
+        "cy": 533.33,
+        "size": 180,
+        "height": 213.33,
+        "rotation": 0
+      }
+    ]
+  },
+  "feed": {
+    "width": 360,
+    "height": 450,
+    "titleY": 225,
+    "titleSize": 24,
+    "titleLineHeight": 28,
+    "footerY": 418,
+    "gap": 0,
+    "slots": [
+      {
+        "cx": 90,
+        "cy": 75,
+        "size": 180,
+        "height": 150,
+        "rotation": 0
+      },
+      {
+        "cx": 270,
+        "cy": 75,
+        "size": 180,
+        "height": 150,
+        "rotation": 0
+      },
+      {
+        "cx": 90,
+        "cy": 225,
+        "size": 180,
+        "height": 150,
+        "rotation": 0
+      },
+      {
+        "cx": 270,
+        "cy": 225,
+        "size": 180,
+        "height": 150,
+        "rotation": 0
+      },
+      {
+        "cx": 90,
+        "cy": 375,
+        "size": 180,
+        "height": 150,
+        "rotation": 0
+      },
+      {
+        "cx": 270,
+        "cy": 375,
+        "size": 180,
+        "height": 150,
+        "rotation": 0
+      }
+    ]
+  }
+}

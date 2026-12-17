@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PatPat: empty cat bed, front wall drawn over the cat's lower body (from Figma "Illustration / Cat Bed Front"). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="290dp"
+    android:height="181dp"
+    android:viewportWidth="290"
+    android:viewportHeight="181">
+    <path android:pathData="M9.0625,79.6401C9.0625,97.7401 27.1875,110.41 63.4375,115.84C90.625,119.46 117.813,121.27 145,121.27C172.188,121.27 199.375,119.46 226.563,115.84C262.813,110.41 280.937,97.7401 280.937,79.6401C282.75,108.6 280.937,135.75 271.875,150.23C259.187,168.33 208.438,177.38 145,177.38C81.5625,177.38 30.8125,168.33 18.125,150.23C9.0625,135.75 7.25,108.6 9.0625,79.6401Z"
+        android:fillColor="#857E7A" android:strokeColor="#5D5459" android:strokeWidth="4" android:strokeLineJoin="round"/>
+    <path android:pathData="M16.3127,106.79C45.3127,126.7 98.0692,127.605 145,127.605C191.931,127.605 249.672,126.247 274.594,104.527"
+        android:strokeColor="#DFD3C7" android:strokeAlpha="0.3" android:strokeWidth="11" android:strokeLineCap="round"/>
+    <path android:pathData="M21.75,148.42C36.25,164.71 87,171.95 145,171.95C203,171.95 253.75,164.71 268.25,148.42C264.625,159.28 217.5,173.76 145,173.76C72.5,173.76 25.375,159.28 21.75,148.42Z"
+        android:fillColor="#A09792"/>
+    <path android:pathData="M33.5314,111.315C26.5152,120.817 27.7313,152.13 37.1563,161.542M259.232,109.505C266.248,119.007 265.032,150.32 255.607,159.732M195.795,122.175C202.811,131.677 201.595,162.99 192.17,172.402M96.9688,122.175C89.9526,131.677 91.1688,162.99 100.594,172.402"
+        android:strokeColor="#5D5459" android:strokeWidth="8" android:strokeLineCap="round"/>
+</vector>

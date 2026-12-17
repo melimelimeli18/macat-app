@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/star" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-800" android:translateY="-32">
+        <path android:pathData="M812 35L814.6 40.5L820.6 41.3L816.2 45.5L817.3 51.5L812 48.6L806.7 51.5L807.8 45.5L803.4 41.3L809.4 40.5L812 35Z"
+            android:fillColor="#231A1F"
+            android:strokeColor="#231A1F"
+            android:strokeWidth="1.5"
+            android:strokeLineJoin="round"/>
+    </group>
+</vector>

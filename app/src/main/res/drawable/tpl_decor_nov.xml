@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "decor" (tpl_nov.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="640dp"
+    android:viewportWidth="360"
+    android:viewportHeight="640">
+    <group android:translateX="0" android:translateY="0">
+        <path android:pathData="M30 70C16.6667 50 20 30 40 10C60 30 63.3333 50 50 70H30Z"
+            android:fillColor="#D9730B"/>
+        <path android:pathData="M40 12V80"
+            android:strokeColor="#A8442A"
+            android:strokeWidth="3"/>
+        <path android:pathData="M300 560C280 533.333 283.333 510 310 490C336.667 510 340 533.333 320 560H300Z"
+            android:fillColor="#A8442A"/>
+        <path android:pathData="M320 40C306.667 20 310 6.66667 330 0C350 13.3333 353.333 30 340 50L320 40Z"
+            android:fillColor="#F7951E"/>
+        <path android:pathData="M20 600C6.66667 580 10 563.333 30 550C50 563.333 53.3333 581.667 40 605L20 600Z"
+            android:fillColor="#F7951E"/>
+        <path android:pathData="M300 130C305.523 130 310 125.523 310 120C310 114.477 305.523 110 300 110C294.477 110 290 114.477 290 120C290 125.523 294.477 130 300 130Z"
+            android:fillColor="#80D9730B"/>
+        <path android:pathData="M60 528C64.4183 528 68 524.418 68 520C68 515.582 64.4183 512 60 512C55.5817 512 52 515.582 52 520C52 524.418 55.5817 528 60 528Z"
+            android:fillColor="#80A8442A"/>
+    </group>
+</vector>

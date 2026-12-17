@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "shape=Star 8pt White" (decor.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:translateX="-148" android:translateY="-24">
+        <path android:pathData="M198 24L206 54L233 39L218 66L248 74L218 82L233 109L206 94L198 124L190 94L163 109L178 82L148 74L178 66L163 39L190 54L198 24Z"
+            android:fillColor="#FFFFFF"/>
+    </group>
+</vector>

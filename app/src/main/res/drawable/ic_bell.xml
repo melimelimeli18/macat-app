@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/bell" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-128" android:translateY="-32">
+        <path android:pathData="M134 48V43C134 41.4087 134.632 39.8826 135.757 38.7574C136.883 37.6321 138.409 37 140 37C141.591 37 143.117 37.6321 144.243 38.7574C145.368 39.8826 146 41.4087 146 43V48L147.5 50H132.5L134 48Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M138 52.5C138 53.0304 138.211 53.5391 138.586 53.9142C138.961 54.2893 139.47 54.5 140 54.5C140.53 54.5 141.039 54.2893 141.414 53.9142C141.789 53.5391 142 53.0304 142 52.5"
+            android:strokeColor="#231A1F"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+    </group>
+</vector>

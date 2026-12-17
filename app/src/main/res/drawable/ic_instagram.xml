@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/instagram" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-416" android:translateY="-80">
+        <path android:pathData="M431.5 83H424.5C421.462 83 419 85.4624 419 88.5V95.5C419 98.5376 421.462 101 424.5 101H431.5C434.538 101 437 98.5376 437 95.5V88.5C437 85.4624 434.538 83 431.5 83Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="416" android:startY="104" android:endX="440" android:endY="80">
+                    <item android:offset="0" android:color="#FEDA75"/>
+                    <item android:offset="0.35" android:color="#FA7E1E"/>
+                    <item android:offset="0.6" android:color="#D62976"/>
+                    <item android:offset="1" android:color="#4F5BD5"/>
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M432 92C432 94.2091 430.209 96 428 96C425.791 96 424 94.2091 424 92C424 89.7909 425.791 88 428 88C430.209 88 432 89.7909 432 92Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"/>
+        <path android:pathData="M433 88.2C433.663 88.2 434.2 87.6627 434.2 87C434.2 86.3372 433.663 85.8 433 85.8C432.337 85.8 431.8 86.3372 431.8 87C431.8 87.6627 432.337 88.2 433 88.2Z"
+            android:fillColor="#FFFFFF"/>
+    </group>
+</vector>

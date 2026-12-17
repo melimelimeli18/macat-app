@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "decor" (tpl_dec.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="640dp"
+    android:viewportWidth="360"
+    android:viewportHeight="640">
+    <group android:translateX="0" android:translateY="0">
+        <path android:pathData="M300 20L330 80H270L300 20Z"
+            android:fillColor="#1FA847"/>
+        <path android:pathData="M300 50L336 110H264L300 50Z"
+            android:fillColor="#1FA847"/>
+        <path android:pathData="M306 110H294V126H306V110Z"
+            android:fillColor="#8B5A2B"/>
+        <path android:pathData="M64 560H26C22.6863 560 20 562.686 20 566V598C20 601.314 22.6863 604 26 604H64C67.3137 604 70 601.314 70 598V566C70 562.686 67.3137 560 64 560Z"
+            android:fillColor="#F04452"/>
+        <path android:pathData="M50 560H40V604H50V560Z"
+            android:fillColor="#FFE24A"/>
+        <path android:pathData="M70 574H20V584H70V574Z"
+            android:fillColor="#FFE24A"/>
+        <path android:pathData="M60 45C62.7614 45 65 42.7614 65 40C65 37.2386 62.7614 35 60 35C57.2386 35 55 37.2386 55 40C55 42.7614 57.2386 45 60 45Z"
+            android:fillColor="#FFFFFF"/>
+        <path android:pathData="M100 84C102.209 84 104 82.2091 104 80C104 77.7909 102.209 76 100 76C97.7909 76 96 77.7909 96 80C96 82.2091 97.7909 84 100 84Z"
+            android:fillColor="#FFFFFF"/>
+        <path android:pathData="M250 565C252.761 565 255 562.761 255 560C255 557.239 252.761 555 250 555C247.239 555 245 557.239 245 560C245 562.761 247.239 565 250 565Z"
+            android:fillColor="#FFFFFF"/>
+        <path android:pathData="M320 606C323.314 606 326 603.314 326 600C326 596.686 323.314 594 320 594C316.686 594 314 596.686 314 600C314 603.314 316.686 606 320 606Z"
+            android:fillColor="#FFFFFF"/>
+        <path android:pathData="M30 144C32.2091 144 34 142.209 34 140C34 137.791 32.2091 136 30 136C27.7909 136 26 137.791 26 140C26 142.209 27.7909 144 30 144Z"
+            android:fillColor="#FFFFFF"/>
+    </group>
+</vector>

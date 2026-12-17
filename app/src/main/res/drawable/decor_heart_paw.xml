@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "shape=Heart Paw" (decor.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:translateX="-520" android:translateY="-24">
+        <path android:pathData="M570 114C570 114 530 86 530 58C528.409 52.6957 528.99 46.9765 531.615 42.1005C534.241 37.2246 538.696 33.5913 544 32C549.304 30.4087 555.024 30.9897 559.9 33.6152C564.775 36.2407 568.409 40.6957 570 46C571.591 40.6957 575.225 36.2407 580.101 33.6152C584.976 30.9897 590.696 30.4087 596 32C601.304 33.5913 605.759 37.2246 608.385 42.1005C611.01 46.9765 611.591 52.6957 610 58C610 86 570 114 570 114Z"
+            android:fillColor="#FF8FA8"/>
+    </group>
+</vector>

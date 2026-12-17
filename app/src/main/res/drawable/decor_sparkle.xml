@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "shape=Sparkle" (decor.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:translateX="-272" android:translateY="-24">
+        <path android:pathData="M322 24C328 59 337 68 372 74C337 80 328 89 322 124C316 89 307 80 272 74C307 68 316 59 322 24Z"
+            android:fillColor="#FFE24A"/>
+    </group>
+</vector>

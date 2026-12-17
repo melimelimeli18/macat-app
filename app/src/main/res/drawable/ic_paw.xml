@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/paw" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-224" android:translateY="-80">
+        <path android:pathData="M236 100C238.761 100 241 98.2091 241 96C241 93.7909 238.761 92 236 92C233.239 92 231 93.7909 231 96C231 98.2091 233.239 100 236 100Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M230 92.5C231.105 92.5 232 91.6046 232 90.5C232 89.3954 231.105 88.5 230 88.5C228.895 88.5 228 89.3954 228 90.5C228 91.6046 228.895 92.5 230 92.5Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M233.7 88.7C234.805 88.7 235.7 87.8046 235.7 86.7C235.7 85.5954 234.805 84.7 233.7 84.7C232.595 84.7 231.7 85.5954 231.7 86.7C231.7 87.8046 232.595 88.7 233.7 88.7Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M238.3 88.7C239.405 88.7 240.3 87.8046 240.3 86.7C240.3 85.5954 239.405 84.7 238.3 84.7C237.195 84.7 236.3 85.5954 236.3 86.7C236.3 87.8046 237.195 88.7 238.3 88.7Z"
+            android:fillColor="#231A1F"/>
+        <path android:pathData="M242 92.5C243.105 92.5 244 91.6046 244 90.5C244 89.3954 243.105 88.5 242 88.5C240.895 88.5 240 89.3954 240 90.5C240 91.6046 240.895 92.5 242 92.5Z"
+            android:fillColor="#231A1F"/>
+    </group>
+</vector>

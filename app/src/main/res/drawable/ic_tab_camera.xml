@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded cat-ear camera (tab) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:pathData="M2.5,11.4 Q2.5,8.4 3.35,8 L3.35,8 Q4.2,7.6 4.47,6.43 L4.86,4.74 Q5.4,2.4 7.27,3.91 L9.51,5.72 Q10.6,6.6 12,6.6 L12,6.6 Q13.4,6.6 14.49,5.72 L16.73,3.91 Q18.6,2.4 19.14,4.74 L19.53,6.43 Q19.8,7.6 20.65,8 L20.65,8 Q21.5,8.4 21.5,11.4 L21.5,16 Q21.5,20.5 17,20.5 L7,20.5 Q2.5,20.5 2.5,16 Z M8,14 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z M16.85,10.4 a1.05,1.05 0 1,0 2.1,0 a1.05,1.05 0 1,0 -2.1,0 Z" android:fillColor="#231A1F" android:fillType="evenOdd"/>
+    <path android:pathData="M10.1,14 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z" android:fillColor="#231A1F"/>
+</vector>

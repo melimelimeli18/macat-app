@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/undo" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-224" android:translateY="-32">
+        <path android:pathData="M232 37L228 41L232 45"
+            android:strokeColor="#231A1F"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+        <path android:pathData="M228.5 41H238C239.459 41 240.858 41.5795 241.889 42.6109C242.921 43.6424 243.5 45.0413 243.5 46.5C243.5 47.9587 242.921 49.3576 241.889 50.3891C240.858 51.4205 239.459 52 238 52H233"
+            android:strokeColor="#231A1F"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+    </group>
+</vector>

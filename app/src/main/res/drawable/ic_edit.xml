@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Figma "icon/edit" (icons.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-704" android:translateY="-32">
+        <path android:pathData="M708 52L709 47.5L719.5 37C719.898 36.6022 720.437 36.3787 721 36.3787C721.563 36.3787 722.102 36.6022 722.5 37C722.898 37.3978 723.121 37.9374 723.121 38.5C723.121 39.0626 722.898 39.6022 722.5 40L712 50.5L708 52Z"
+            android:fillColor="#231A1F"/>
+    </group>
+</vector>
