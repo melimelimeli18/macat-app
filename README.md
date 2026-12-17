@@ -14,13 +14,8 @@
 <table>
   <tr>
     <td width="33%" valign="top"><img src="screenshots/01-my-cats.png" width="100%"><h3>My Cats</h3>Koleksi stiker kucing hasil jepretan.</td>
-    <td width="33%" valign="top"><img src="screenshots/02-detail.png" width="100%"><h3>Detail Stiker</h3>Badan kucing transparan di atas container bulat.</td>
-    <td width="33%" valign="top"><img src="screenshots/03-patpat.png" width="100%"><h3>PatPat</h3>Pilih kucing, lalu tekan <i>Pat the Cat</i>.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><img src="screenshots/04-templates.png" width="100%"><h3>Templates</h3>Kolase bulanan siap dibagikan.</td>
-    <td width="33%" valign="top"><img src="screenshots/05-map.png" width="100%"><h3>Peta Kucing</h3>Spot kucing di sekitar kamu.</td>
-    <td width="33%" valign="top"><img src="screenshots/06-stats.png" width="100%"><h3>Stats</h3>Ringkasan koleksi kucingmu.</td>
+    <td width="33%" valign="top"><img src="screenshots/02-patpat.png" width="100%"><h3>PatPat</h3>Pilih kucing, lalu tekan <i>Pat the Cat</i>.</td>
+    <td width="33%" valign="top"><img src="screenshots/03-templates.png" width="100%"><h3>Templates</h3>Kolase bulanan siap dibagikan.</td>
   </tr>
 </table>
 
@@ -46,8 +41,8 @@
 Butuh **JDK 17+** dan Android SDK Platform **37.2** (`compileSdk` 37.2; Compose 1.13 mensyaratkannya).
 
 ```bash
-git clone https://github.com/melimelimeli18/macat.git
-cd macat
+git clone https://github.com/melimelimeli18/macat-app.git
+cd macat-app
 echo "sdk.dir=/path/ke/Android/Sdk" > local.properties   # kalau belum ada
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
