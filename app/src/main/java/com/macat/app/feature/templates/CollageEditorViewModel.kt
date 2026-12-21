@@ -33,8 +33,11 @@ data class EditorState(
     val monthKey: String = "",
     val canUndo: Boolean = false,
     val saving: Boolean = false,
+    /** Cats already placed in another saved collage: each cat belongs to one collage only. */
+    val inOtherCollages: Set<Long> = emptySet(),
 ) {
-    val trayStickers: List<StickerWithPhoto> get() = all.filter { it.monthKey == monthKey }.ifEmpty { all }
+    private val free: List<StickerWithPhoto> get() = all.filter { it.id !in inOtherCollages }
+    val trayStickers: List<StickerWithPhoto> get() = free.filter { it.monthKey == monthKey }.ifEmpty { free }
     fun sticker(id: Long?) = all.firstOrNull { it.id == id }
 }
 
@@ -45,20 +48,24 @@ class CollageEditorViewModel(app: Application) : AndroidViewModel(app) {
     private val history = ArrayDeque<EditorState>()
     private var renderJob: Job? = null
     private var initialised = false
+    /** Set after the first save, so saving again (back from Share) updates the same collage instead of adding one. */
+    private var savedId: Long = 0L
+    private var savedPath: String? = null
 
     fun init(templateId: String?, preselect: Long?) {
         if (initialised) return
         initialised = true
         viewModelScope.launch {
             val all = c.repo.allStickers()
+            val taken = c.repo.stickersInCollages()
             val template = if (templateId != null) c.templates.byId(templateId) else c.templates.featured
             val count = template.slotCount
             val nowKey = CatRepository.monthKey(System.currentTimeMillis())
             val monthKey = if (all.any { it.monthKey == nowKey }) nowKey else all.firstOrNull()?.monthKey ?: nowKey
             // Prefill: favourites of the month first, then newest.
-            val pool = all.filter { it.monthKey == monthKey }.sortedWith(compareByDescending<StickerWithPhoto> { it.isFavorite }.thenByDescending { it.takenAt })
+            val pool = all.filter { it.monthKey == monthKey && it.id !in taken }.sortedWith(compareByDescending<StickerWithPhoto> { it.isFavorite }.thenByDescending { it.takenAt })
             val ids = buildList<Long> {
-                preselect?.let { add(it) }
+                if (preselect != null && preselect !in taken) add(preselect)
                 pool.forEach { if (size < count && it.id !in this) add(it.id) }
             }
             _state.value = EditorState(
@@ -68,7 +75,11 @@ class CollageEditorViewModel(app: Application) : AndroidViewModel(app) {
                 slots = List(count) { ids.getOrNull(it) },
                 all = all,
                 monthKey = monthKey,
+                inOtherCollages = taken,
             )
+            if (preselect != null && preselect in taken) {
+                android.widget.Toast.makeText(getApplication(), "Kucing ini sudah dipakai di kolase lain", android.widget.Toast.LENGTH_SHORT).show()
+            }
             rerender()
         }
     }
@@ -88,7 +99,12 @@ class CollageEditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun select(slot: Int?) = _state.update { it.copy(selected = if (it.selected == slot) null else slot) }
 
-    fun place(slot: Int, stickerId: Long) = edit { s ->
+    fun place(slot: Int, stickerId: Long) {
+        if (stickerId in _state.value.inOtherCollages) return
+        placeUnchecked(slot, stickerId)
+    }
+
+    private fun placeUnchecked(slot: Int, stickerId: Long) = edit { s ->
         val slots = s.slots.toMutableList()
         // Moving a sticker that's already used swaps it with the target.
         val from = slots.indexOf(stickerId)
@@ -133,6 +149,7 @@ class CollageEditorViewModel(app: Application) : AndroidViewModel(app) {
             }
             val id = c.repo.saveCollage(
                 CollageEntity(
+                    id = savedId,
                     templateId = template.id,
                     monthKey = s.monthKey,
                     title = s.title,
@@ -141,6 +158,10 @@ class CollageEditorViewModel(app: Application) : AndroidViewModel(app) {
                     createdAt = System.currentTimeMillis(),
                 )
             )
+            // Re-saving writes a new PNG; drop the previous one so the archive doesn't leave orphans.
+            savedPath?.takeIf { it != file.absolutePath }?.let { java.io.File(it).delete() }
+            savedId = id
+            savedPath = file.absolutePath
             _state.update { it.copy(saving = false) }
             onSaved(id)
         }

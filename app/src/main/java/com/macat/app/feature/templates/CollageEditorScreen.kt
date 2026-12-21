@@ -259,6 +259,8 @@ fun CollageEditorScreen(
             current = s.slots[slot],
             // Cats already placed in another slot can't be picked again.
             used = s.slots.filterIndexed { i, id -> i != slot && id != null }.filterNotNull().toSet(),
+            // Cats in another saved collage can't be reused here either.
+            inOtherCollages = s.inOtherCollages,
             onDismiss = { pickerSlot = null },
             onPick = { id -> pickerSlot = null; vm.place(slot, id) },
         )
@@ -295,6 +297,7 @@ private fun StickerPickerSheet(
     defaultMonth: String,
     current: Long?,
     used: Set<Long>,
+    inOtherCollages: Set<Long>,
     onDismiss: () -> Unit,
     onPick: (Long) -> Unit,
 ) {
@@ -327,7 +330,8 @@ private fun StickerPickerSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(list, key = { it.id }) { st ->
-                val taken = st.id in used
+                val elsewhere = st.id in inOtherCollages
+                val taken = elsewhere || st.id in used
                 Box(contentAlignment = Alignment.Center) {
                     StickerTile(
                         st.thumbPath, st.rotation, st.isFavorite,
@@ -337,7 +341,7 @@ private fun StickerPickerSheet(
                     )
                     if (taken) {
                         Text(
-                            "Sudah dipakai", style = MacatType.caption, color = MacatPalette.White,
+                            if (elsewhere) "Di kolase lain" else "Sudah dipakai", style = MacatType.caption, color = MacatPalette.White,
                             modifier = Modifier.background(MacatPalette.Ink900.copy(alpha = 0.75f), CircleShape)
                                 .padding(horizontal = 8.dp, vertical = 2.dp),
                         )

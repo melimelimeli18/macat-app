@@ -72,6 +72,9 @@ interface CollageDao {
     @Insert suspend fun insert(collage: CollageEntity): Long
     @Update suspend fun update(collage: CollageEntity)
     @Query("SELECT * FROM collages WHERE id = :id") suspend fun get(id: Long): CollageEntity?
+    @Query("SELECT * FROM collages ORDER BY createdAt DESC") fun observeAll(): Flow<List<CollageEntity>>
+    @Query("SELECT * FROM collages") suspend fun all(): List<CollageEntity>
+    @Query("DELETE FROM collages WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Database(

@@ -11,6 +11,9 @@ import java.io.File
 enum class ShareTarget(val packages: List<String>) {
     INSTAGRAM(listOf("com.instagram.android")),
     WHATSAPP(listOf("com.whatsapp", "com.whatsapp.w4b")),
+    X(listOf("com.twitter.android")),
+    FACEBOOK(listOf("com.facebook.katana", "com.facebook.lite")),
+    TELEGRAM(listOf("org.telegram.messenger", "org.telegram.messenger.web")),
     OTHER(emptyList()),
 }
 
@@ -47,6 +50,13 @@ object ShareHelper {
         } catch (_: ActivityNotFoundException) {
             false
         }
+    }
+
+    /** Puts the image on the clipboard (content URI from our FileProvider; readers get a temporary grant). */
+    fun copyImage(context: Context, file: File, label: String) {
+        val uri = uriFor(context, file)
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newUri(context.contentResolver, label, uri))
     }
 
     /** Opens an original photo in the phone's gallery app. */
