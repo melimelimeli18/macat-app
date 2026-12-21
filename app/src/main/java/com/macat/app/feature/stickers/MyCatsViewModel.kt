@@ -28,10 +28,17 @@ data class MonthGroup(val key: String, val label: String, val stickers: List<Sti
 
 data class MyCatsState(
     val loading: Boolean = true,
-    val userName: String = "Pemburu Kucing",
+    val userName: String = com.macat.app.data.DEFAULT_USER_NAME,
     val total: Int = 0,
     val thisMonth: Int = 0,
     val level: Int = 1,
+    /** Total cats needed to reach the next level. */
+    val levelGoal: Int = MyCatsViewModel.LEVELS.first(),
+    val favorites: Int = 0,
+    /** Month key, "November 2026" label and how many cats were caught that month (newest first). */
+    val monthCounts: List<Triple<String, String, Int>> = emptyList(),
+    /** Cats matching [filter], newest first (shown on the cat tree). */
+    val cats: List<StickerWithPhoto> = emptyList(),
     val months: List<Pair<String, String>> = emptyList(),
     val names: List<String> = emptyList(),
     val filter: CatFilter = CatFilter.All,
@@ -56,12 +63,17 @@ class MyCatsViewModel(app: Application) : AndroidViewModel(app) {
             is CatFilter.Name -> all.filter { it.catName == f.name }
         }
         val months = all.map { it.monthKey }.distinct().sortedDescending()
+        val (level, goal) = levelFor(all.size)
         MyCatsState(
             loading = false,
             userName = settings.userName,
             total = all.size,
             thisMonth = all.count { it.monthKey == nowKey },
-            level = 1 + all.size / 20,
+            level = level,
+            levelGoal = goal,
+            favorites = all.count { it.isFavorite },
+            monthCounts = months.map { k -> Triple(k, monthLabel(k, short = false), all.count { it.monthKey == k }) },
+            cats = filtered,
             months = months.map { it to monthLabel(it, short = true) },
             names = names,
             filter = f,
@@ -78,22 +90,36 @@ class MyCatsViewModel(app: Application) : AndroidViewModel(app) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             var made = 0
+            var fish = 0
             uris.forEachIndexed { i, uri ->
                 importing.value = "Memproses foto ${i + 1} dari ${uris.size}…"
                 try {
                     val id = c.repo.importImage(uri)
                     val r = c.repo.processPhoto(id)
-                    if (r is ProcessResult.Stickers) made += r.stickers.size
+                    if (r is ProcessResult.Stickers) {
+                        made += r.stickers.size
+                        fish += c.patPat.rewardPhoto(fromCamera = false).gained
+                    }
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (t: Throwable) { android.util.Log.e("MaCat", "import failed: $uri", t) }
             }
-            importing.value = if (made > 0) "$made stiker baru! 🎉" else "MauMau nggak nemu kucing di foto itu 🙀"
+            importing.value = if (made > 0) "$made kucing baru!" + (if (fish > 0) " +$fish ikan 🐟" else "") else "Maco nggak nemu kucing di foto itu 🙀"
             kotlinx.coroutines.delay(2500)
             importing.value = null
         }
     }
 
     companion object {
+        /** Cats needed for Lv 2, 3, 4…; after the list every level needs 50 more. */
+        val LEVELS = listOf(10, 30, 60, 100)
+
+        /** Level and the total needed for the next level (12 cats → Lv 2, next at 30). */
+        fun levelFor(total: Int): Pair<Int, Int> {
+            LEVELS.forEachIndexed { i, need -> if (total < need) return (i + 1) to need }
+            val extra = (total - LEVELS.last()) / 50
+            return (LEVELS.size + 1 + extra) to (LEVELS.last() + 50 * (extra + 1))
+        }
+
         fun monthLabel(key: String, short: Boolean): String {
             val (y, m) = key.split("-").let { it[0] to it[1].toInt() }
             return if (short) indonesianMonth(m) else "${indonesianMonth(m)} $y"
