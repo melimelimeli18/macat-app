@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="honey_400">#FDBF2D</color>
+    <!-- Road grey at the bottom of the start-screen art; the system splash uses it so the art fades in seamlessly. -->
+    <color name="splash_road">#7E7B7E</color>
     <color name="cream_100">#FFF6EA</color>
     <color name="ink_900">#231A1F</color>
 </resources>

@@ -32,6 +32,18 @@ object MacatPalette {
     val White = Color(0xFFFFFFFF)
     val ShadowInk = Color(0x59000000) // black @ 35%
     val SoftShadow = Color(0x1A7A4A10) // #7A4A10 @ 10%
+
+    // Lime theme (Figma "03 Screens"): lime header with a green dot grid over a mint page.
+    val Lime = Color(0xFF66BA04)
+    val LimeDot = Color(0xFF68CE6B)
+    val Mint = Color(0xFFD5FFE1)
+    val Green200 = Color(0xFFB6EFC4)
+    /** Soft drop shadow under cards on the mint page (#12702E @ ~20%). */
+    val GreenGlow = Color(0x3312702E)
+    /** Bottom nav shadow (#124D24 @ 26%). */
+    val NavGlow = Color(0x42124D24)
+    val Pink100b = Color(0xFFFFD9E4)
+    val Sky50 = Color(0xFFDCEBFF)
 }
 
 /** Semantic tokens (DESIGN_SYSTEM.md §4.2). */
