@@ -5,7 +5,7 @@ import android.content.Context
 import com.macat.app.collage.CollageRenderer
 import com.macat.app.collage.TemplateRepository
 import com.macat.app.data.CatRepository
-import com.macat.app.data.DemoSeeder
+import com.macat.app.data.PatPatStore
 import com.macat.app.data.SettingsStore
 import com.macat.app.data.db.MacatDatabase
 import com.macat.app.data.storage.MediaStorage
@@ -21,12 +21,12 @@ class AppContainer(context: Context) {
     val appScope = CoroutineScope(SupervisorJob())
     val db = MacatDatabase.create(context)
     val settings = SettingsStore(context)
+    val patPat = PatPatStore(context)
     val storage = MediaStorage(context)
     val location = LocationProvider(context)
     val repo = CatRepository(context, db, storage, settings)
     val templates = TemplateRepository(context)
     val renderer = CollageRenderer(context)
-    val demo = DemoSeeder(context, repo, settings)
 
     /** New stickers not yet seen in My Cats (badge on the tab). */
     val unseenStickers = MutableStateFlow(0)
