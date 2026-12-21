@@ -26,9 +26,9 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Debug signing keeps `assembleRelease` installable for testing; swap for a real keystore before publishing.
             signingConfig = signingConfigs.getByName("debug")
-            // Real phones only: dropping x86/x86_64 roughly halves the native libs. Debug keeps them for emulators.
+            // 64-bit ARM phones only (any phone from about 2017 on): keeps native libs to one ABI. Debug keeps all ABIs for emulators.
             ndk {
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                abiFilters += listOf("arm64-v8a")
             }
         }
     }
