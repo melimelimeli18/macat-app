@@ -37,6 +37,7 @@ import com.macat.app.feature.map.SpotGalleryScreen
 import com.macat.app.feature.share.ShareHubScreen
 import com.macat.app.feature.splash.SplashScreen
 import com.macat.app.feature.patpat.PatPatScreen
+import com.macat.app.feature.stickers.LevelPathScreen
 import com.macat.app.feature.stickers.MyCatsScreen
 import com.macat.app.feature.stickers.StickerDetailScreen
 import com.macat.app.feature.templates.CollageEditorScreen
@@ -55,6 +56,7 @@ object Routes {
         "editor?template=${templateId ?: ""}&sticker=${stickerId ?: -1}"
     const val SHARE = "share/{collageId}"
     fun share(id: Long) = "share/$id"
+    const val LEVELS = "levels"
     const val SPOT_GALLERY = "spot-gallery/{spotId}?sticker={sticker}"
     fun spotGallery(spotId: Long, stickerId: Long? = null) = "spot-gallery/$spotId?sticker=${stickerId ?: -1}"
 }
@@ -111,6 +113,9 @@ fun MacatNavHost(nav: NavHostController = rememberNavController()) {
                 onDone = { nav.navigate(Routes.main(MainTab.Share)) { popUpTo(0) { inclusive = true } } },
             )
         }
+        composable(Routes.LEVELS) {
+            LevelPathScreen(onBack = { nav.popBackStack() })
+        }
         composable(
             Routes.SPOT_GALLERY,
             arguments = listOf(
@@ -159,6 +164,7 @@ private fun MainShell(nav: NavHostController, initial: MainTab) {
                 MainTab.Cats -> MyCatsScreen(
                     onOpenSticker = { nav.navigate(Routes.sticker(it)) },
                     onOpenCamera = { select(MainTab.Camera) },
+                    onOpenLevels = { nav.navigate(Routes.LEVELS) },
                 )
                 MainTab.PatPat -> PatPatScreen(onOpenCamera = { select(MainTab.Camera) })
                 MainTab.Map -> MapScreen(onOpenGallery = { spot, sticker -> nav.navigate(Routes.spotGallery(spot, sticker)) })

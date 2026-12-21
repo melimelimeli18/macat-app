@@ -98,7 +98,7 @@ import kotlinx.coroutines.delay
 
 /** 11 My Cats · Beranda — the cats you photographed, sitting on a cat tree. */
 @Composable
-fun MyCatsScreen(onOpenSticker: (Long) -> Unit, onOpenCamera: () -> Unit, vm: MyCatsViewModel = viewModel()) {
+fun MyCatsScreen(onOpenSticker: (Long) -> Unit, onOpenCamera: () -> Unit, onOpenLevels: () -> Unit, vm: MyCatsViewModel = viewModel()) {
     val state by vm.state.collectAsState()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { vm.import(it) }
     fun pick() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -117,7 +117,7 @@ fun MyCatsScreen(onOpenSticker: (Long) -> Unit, onOpenCamera: () -> Unit, vm: My
             BgPaw(34.dp, 12f, Modifier.align(Alignment.TopEnd).offset(x = (-26).dp, y = 693.dp))
             val rows = state.cats.chunked(3)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
-                item(key = "header") { Header(state, ::pick) }
+                item(key = "header") { Header(state, ::pick, onOpenLevels) }
                 item(key = "title") {
                     Row(
                         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp),
@@ -195,7 +195,7 @@ private fun filterLabel(state: MyCatsState): String = when (val f = state.filter
 
 /** Lime header: feather wand, Maco in his bed, a hand teasing him, the import button and the level card. */
 @Composable
-private fun Header(state: MyCatsState, onImport: () -> Unit) {
+private fun Header(state: MyCatsState, onImport: () -> Unit, onOpenLevels: () -> Unit) {
     Box(Modifier.fillMaxWidth()) {
         LimeHeader(292.dp)
         Box(Modifier.fillMaxWidth().statusBarsPadding().pullUp(40.dp)) {
@@ -205,7 +205,7 @@ private fun Header(state: MyCatsState, onImport: () -> Unit) {
                 R.drawable.ic_gallery, "Impor dari galeri", onImport,
                 Modifier.align(Alignment.TopEnd).offset(x = (-19).dp, y = 40.dp), kind = IconButtonKind.Cream,
             )
-            HeroCard(state, Modifier.padding(top = 261.dp).padding(horizontal = 16.dp))
+            HeroCard(state, Modifier.padding(top = 261.dp).padding(horizontal = 16.dp), onClick = onOpenLevels)
         }
     }
 }
@@ -293,9 +293,10 @@ private fun CatToyScene() {
     }
 }
 
+/** Level card; tapping it opens the level path. Shared with [LevelPathScreen] (no click there). */
 @Composable
-private fun HeroCard(state: MyCatsState, modifier: Modifier) {
-    ChunkyCard(modifier.fillMaxWidth()) {
+internal fun HeroCard(state: MyCatsState, modifier: Modifier, onClick: (() -> Unit)? = null) {
+    ChunkyCard(modifier.fillMaxWidth(), onClick = onClick) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Kucing yang sudah difoto", style = MacatType.titleMd, color = MacatPalette.Ink900)

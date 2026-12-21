@@ -120,6 +120,19 @@ class MyCatsViewModel(app: Application) : AndroidViewModel(app) {
             return (LEVELS.size + 1 + extra) to (LEVELS.last() + 50 * (extra + 1))
         }
 
+        /** Cats needed to reach [level] (Lv 1 = 0, Lv 2 = 10, … Lv 10 = 350); same rule as [levelFor]. */
+        fun catsFor(level: Int): Int = when {
+            level <= 1 -> 0
+            level - 2 < LEVELS.size -> LEVELS[level - 2]
+            else -> LEVELS.last() + 50 * (level - 1 - LEVELS.size)
+        }
+
+        /** Titles for the first levels on the level path (Figma "31 Level · Perjalanan Foto"). */
+        val LEVEL_NAMES = listOf(
+            "Kucing Baru", "Pemburu Kumis", "Pengintip Ekor", "Fotografer Gang", "Sahabat Oyen",
+            "Kolektor Belang", "Penjelajah Atap", "Kapten Kampung", "Juragan Kucing", "Legenda MaCat",
+        )
+
         fun monthLabel(key: String, short: Boolean): String {
             val (y, m) = key.split("-").let { it[0] to it[1].toInt() }
             return if (short) indonesianMonth(m) else "${indonesianMonth(m)} $y"
