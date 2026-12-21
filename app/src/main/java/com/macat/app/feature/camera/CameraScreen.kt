@@ -98,8 +98,8 @@ import com.macat.app.ui.components.ChunkyCard
 import com.macat.app.ui.components.ChunkyIconButton
 import com.macat.app.ui.components.EarShape
 import com.macat.app.ui.components.IconButtonKind
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.MacatBadge
 import com.macat.app.ui.components.MacatToast
 import com.macat.app.ui.components.Sparkle
@@ -361,9 +361,9 @@ private fun CameraContent(
             if (state.phase is CameraPhase.Searching) {
                 Box(Modifier.fillMaxWidth()) {
                     ZoomPill(zoom, minZoom < 1f, { zoom = it }, Modifier.align(Alignment.Center))
-                    val mood = if (state.liveBox != null) MacoMood.Happy else MacoMood.Curious
+                    val mood = if (state.liveBox != null) MauMauMood.Happy else MauMauMood.Curious
                     Box(Modifier.align(if (state.liveBox != null) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 10.dp)) {
-                        Maco(mood, width = 80.dp)
+                        MauMau(mood, width = 80.dp)
                         if (state.liveBox != null) SpeechBubble("Ada kucing!", Modifier.offset(x = 64.dp, y = (-6).dp))
                     }
                 }
@@ -397,7 +397,7 @@ private fun CameraContent(
                 msg, onDismiss = { fishToast = null },
                 modifier = Modifier.statusBarsPadding().padding(top = 70.dp, start = 16.dp, end = 16.dp),
                 actionText = "PatPat", onAction = onOpenPatPat, millis = 4500,
-                leading = { Maco(MacoMood.Amazed, width = 34.dp) },
+                leading = { MauMau(MauMauMood.Amazed, width = 34.dp) },
             )
         }
         if (!state.askLocation) (state.phase as? CameraPhase.NoCat)?.let {
@@ -532,7 +532,7 @@ private fun ProcessingCard(step: ProcessStep, modifier: Modifier) {
     )
     ChunkyCard(modifier.fillMaxWidth(), color = MacatPalette.White) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Maco(MacoMood.Peek, width = 64.dp)
+            MauMau(MauMauMood.Peek, width = 64.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(titles.getValue(step), style = MacatType.titleMd, color = MacatPalette.Ink900)
@@ -593,7 +593,7 @@ private fun StickerDoneOverlay(
                 modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 96.dp)
                     .graphicsLayer { scaleX = enter.value; scaleY = enter.value },
             )
-            Maco(MacoMood.Amazed, Modifier.align(Alignment.CenterStart).padding(start = 16.dp, top = 220.dp), width = 96.dp)
+            MauMau(MauMauMood.Amazed, Modifier.align(Alignment.CenterStart).padding(start = 16.dp, top = 220.dp), width = 96.dp)
         }
         Box(
             Modifier.offset(x = x - size / 2, y = y - size / 2).size(size)
@@ -616,9 +616,9 @@ private fun StickerDoneOverlay(
 @Composable
 private fun NoCatSheet(onRetry: () -> Unit, onManual: () -> Unit, onCancel: () -> Unit, modifier: Modifier) {
     BottomOverlaySheet(modifier) {
-        com.macat.app.ui.components.MacoInBed(190.dp, mood = MacoMood.Sad)
+        com.macat.app.ui.components.MauMauInBed(190.dp, mood = MauMauMood.Sad)
         Spacer(Modifier.height(16.dp))
-        Text("Hmm, Maco nggak nemu kucing", style = MacatType.headlineMd, color = MacatPalette.Ink900, textAlign = TextAlign.Center)
+        Text("Hmm, MauMau nggak nemu kucing", style = MacatType.headlineMd, color = MacatPalette.Ink900, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(
             "Fotonya tetap tersimpan di Galeri. Coba dekati kucingnya, atau proses manual kalau kucingnya ngumpet.",
@@ -638,7 +638,7 @@ private fun LocationAskSheet(onAllow: () -> Unit, onLater: () -> Unit) {
     Box(Modifier.fillMaxSize().background(MacatPalette.Ink900.copy(alpha = 0.4f)).clickableNoRipple(onLater)) {
         BottomOverlaySheet(Modifier.align(Alignment.BottomCenter).clickableNoRipple {}) {
             Box {
-                com.macat.app.ui.components.MacoInBed(190.dp, mood = MacoMood.Curious)
+                com.macat.app.ui.components.MauMauInBed(190.dp, mood = MauMauMood.Curious)
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 44.dp, y = (-4).dp)) {
                     androidx.compose.foundation.Image(painterResource(R.drawable.pin_single), null, Modifier.size(48.dp, 61.dp))
                     MacatBadge("1", modifier = Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp))
@@ -680,11 +680,11 @@ private fun CameraPermissionInline(onAllow: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Maco(MacoMood.Sad, width = 140.dp)
+        MauMau(MauMauMood.Sad, width = 140.dp)
         Spacer(Modifier.height(16.dp))
         Text("Kamera belum diizinkan", style = MacatType.titleLg, color = MacatPalette.Ink900)
         Spacer(Modifier.height(8.dp))
-        Text("Maco butuh kamera buat memotret kucing. Fotonya cuma disimpan di HP kamu.",
+        Text("MauMau butuh kamera buat memotret kucing. Fotonya cuma disimpan di HP kamu.",
             style = MacatType.bodyMd, color = MacatPalette.Ink500, textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         ChunkyButton("Izinkan Kamera", onAllow, Modifier.fillMaxWidth())

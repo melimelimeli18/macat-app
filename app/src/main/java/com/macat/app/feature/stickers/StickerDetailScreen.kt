@@ -76,9 +76,9 @@ import com.macat.app.ui.components.LimeHeader
 import com.macat.app.ui.components.MacatSheet
 import com.macat.app.ui.components.MacatToast
 import com.macat.app.ui.components.MacatTopBar
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoDialog
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauDialog
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.Plank
 import com.macat.app.ui.components.StickerCutout
 import com.macat.app.ui.components.TextAction
@@ -125,7 +125,7 @@ fun StickerDetailScreen(
     val pop = remember { Animatable(0.7f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, MacatMotion.bouncy()) }
 
-    // PatPat slots 2… (slot 1 is Maco).
+    // PatPat slots 2… (slot 1 is MauMau).
     val userSlots = (patPat?.slots ?: emptyList()).let { saved ->
         List(PatPatStore.slotCount(stickers.size) - 1) { i -> saved.getOrNull(i)?.takeIf { k -> stickers.any { "s${it.id}" == k } } }
     }
@@ -236,8 +236,8 @@ fun StickerDetailScreen(
     }
 
     if (showDelete) {
-        MacoDialog(
-            mood = MacoMood.Curious,
+        MauMauDialog(
+            mood = MauMauMood.Curious,
             title = "Hapus $title dari koleksi?",
             body = "$title hilang dari koleksi, tapi foto aslinya tetap aman di Galeri.",
             confirmText = "Hapus",
@@ -417,7 +417,7 @@ private fun ShareTargetItem(label: String, color: Color, @DrawableRes iconRes: I
 }
 
 /**
- * 14b Dialog · Beri Nama: Maco peeks over a card with a 20-character field.
+ * 14b Dialog · Beri Nama: MauMau peeks over a card with a 20-character field.
  * [onSave] runs before the dialog closes; on failure the dialog stays open with the name kept.
  */
 @Composable
@@ -467,7 +467,7 @@ fun NameDialog(initial: String, onDismiss: () -> Unit, title: String = "Kasih na
                     TextAction("Batal", onDismiss, Modifier.padding(top = 4.dp))
                 }
             }
-            Maco(MacoMood.Curious, Modifier.align(Alignment.TopCenter), width = 128.dp)
+            MauMau(MauMauMood.Curious, Modifier.align(Alignment.TopCenter), width = 128.dp)
         }
     }
 }

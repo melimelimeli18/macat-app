@@ -50,8 +50,8 @@ import com.macat.app.share.ShareTarget
 import com.macat.app.ui.components.ChunkyButton
 import com.macat.app.ui.components.ChunkyIconButton
 import com.macat.app.ui.components.ChunkySurface
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.dotGrid
 import com.macat.app.ui.theme.MacatPalette
 import com.macat.app.ui.theme.MacatType

@@ -61,8 +61,8 @@ import com.macat.app.ui.components.ChunkyButton
 import com.macat.app.ui.components.ChunkyIconButton
 import com.macat.app.ui.components.IconButtonKind
 import com.macat.app.ui.components.MacatSheet
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.StickerBadge
 import com.macat.app.ui.components.StickerCutout
 import com.macat.app.ui.components.Plank
@@ -115,7 +115,7 @@ fun SpotSheet(
     val photos = stickers.map { it.photoId }.distinct().size
     MacatSheet(
         onDismiss = onDismiss, handleColor = MacatPalette.Green300, decorHeight = 44.dp,
-        topDecor = { Maco(MacoMood.Happy, Modifier.align(Alignment.TopEnd).padding(end = 24.dp), width = 84.dp) },
+        topDecor = { MauMau(MauMauMood.Happy, Modifier.align(Alignment.TopEnd).padding(end = 24.dp), width = 84.dp) },
     ) {
         Column(Modifier.padding(end = 96.dp)) {
             Row(Modifier.clickableNoRipple { rename = true }, verticalAlignment = Alignment.CenterVertically) {

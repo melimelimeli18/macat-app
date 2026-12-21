@@ -72,17 +72,17 @@ fun Modifier.dotGrid(background: Color = MacatPalette.Mint, dot: Color = Color.T
 /** Lime header surface with the green dot grid. */
 fun Modifier.limeGrid(): Modifier = dotGrid(MacatPalette.Lime, MacatPalette.LimeDot)
 
-enum class MacoMood(@DrawableRes val res: Int) {
-    Peek(R.drawable.maco_peek), Happy(R.drawable.maco_happy), Amazed(R.drawable.maco_amazed),
-    Curious(R.drawable.maco_curious), Sad(R.drawable.maco_sad), Sleep(R.drawable.maco_sleep),
+enum class MauMauMood(@DrawableRes val res: Int) {
+    Peek(R.drawable.maumau_peek), Happy(R.drawable.maumau_happy), Amazed(R.drawable.maumau_amazed),
+    Curious(R.drawable.maumau_curious), Sad(R.drawable.maumau_sad), Sleep(R.drawable.maumau_sleep),
 }
 
 /**
- * Maco the mascot. MVP: layered vector per mood (from Figma) + Compose "idle" breathing.
+ * MauMau the mascot. MVP: layered vector per mood (from Figma) + Compose "idle" breathing.
  * Decorative by default (contentDescription = null).
  */
 @Composable
-fun Maco(mood: MacoMood, modifier: Modifier = Modifier, width: Dp = 140.dp, breathe: Boolean = true, onTap: (() -> Unit)? = null) {
+fun MauMau(mood: MauMauMood, modifier: Modifier = Modifier, width: Dp = 140.dp, breathe: Boolean = true, onTap: (() -> Unit)? = null) {
     val reduce = MacatTheme.reduceMotion
     val scaleY = if (breathe && !reduce) {
         val t = rememberInfiniteTransition(label = "breath")
@@ -228,7 +228,7 @@ fun CandyProgress(progress: Float, label: String, modifier: Modifier = Modifier)
     }
 }
 
-/** Speech bubble for Maco, rotated a few degrees with a tail. */
+/** Speech bubble for MauMau, rotated a few degrees with a tail. */
 @Composable
 fun SpeechBubble(text: String, modifier: Modifier = Modifier, tailLeft: Boolean = true, color: Color = MacatPalette.White) {
     Box(modifier.rotate(-3f)) {
@@ -287,7 +287,7 @@ fun StatusPill(
     }
 }
 
-/** Title pill used by the standard top bar (white pill + Maco head icon). */
+/** Title pill used by the standard top bar (white pill + MauMau head icon). */
 @Composable
 fun TitlePill(title: String, modifier: Modifier = Modifier) {
     ChunkySurface(modifier, color = MacatPalette.White, foot = MacatPalette.Cream300, shape = CircleShape, depth = 3.dp) {

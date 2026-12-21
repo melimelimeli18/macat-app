@@ -53,8 +53,8 @@ import com.macat.app.ui.components.ChunkyIconButton
 import com.macat.app.ui.components.ChunkySurface
 import com.macat.app.ui.components.Confetti
 import com.macat.app.ui.components.IconButtonKind
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.PawLoader
 import com.macat.app.ui.components.SpeechBubble
 import com.macat.app.ui.components.Sunburst
@@ -135,7 +135,7 @@ fun ShareScreen(collageId: Long, onBack: () -> Unit, onDone: () -> Unit) {
                 }
                 Column(Modifier.align(Alignment.BottomStart).padding(start = 8.dp)) {
                     SpeechBubble("Lucu banget!", Modifier.padding(start = 40.dp))
-                    Maco(MacoMood.Amazed, width = 96.dp)
+                    MauMau(MauMauMood.Amazed, width = 96.dp)
                 }
             }
             // Share sheet

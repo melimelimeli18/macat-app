@@ -44,7 +44,7 @@ import com.macat.app.ui.theme.MacatPalette
 import com.macat.app.ui.theme.MacatType
 
 /**
- * Bottom nav tabs (Figma "Bottom Nav · badan Maco, kamera tengah").
+ * Bottom nav tabs (Figma "Bottom Nav · badan MauMau, kamera tengah").
  * [icon] is the idle icon, [activeIcon] the active one; when [tintable] the icon is one colour and is tinted instead.
  */
 enum class MainTab(val label: String, @DrawableRes val icon: Int, @DrawableRes val activeIcon: Int, val tintable: Boolean) {
@@ -64,7 +64,7 @@ private const val TAB_STEP = 69f
 private val OVERHANG = 36.dp
 
 /**
- * Floating bottom nav: Maco's dark body as the bar, ears popping up above the active tab, the tail curling
+ * Floating bottom nav: MauMau's dark body as the bar, ears popping up above the active tab, the tail curling
  * at the end and a raised honey camera "head" in the middle.
  */
 @Composable

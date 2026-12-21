@@ -80,9 +80,9 @@ import com.macat.app.ui.components.FavoriteDot
 import com.macat.app.ui.components.IconButtonKind
 import com.macat.app.ui.components.LimeHeader
 import com.macat.app.ui.components.MacatBadge
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoInBed
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauInBed
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.NameTag
 import com.macat.app.ui.components.Plank
 import com.macat.app.ui.components.SisalPost
@@ -135,7 +135,7 @@ fun MyCatsScreen(onOpenSticker: (Long) -> Unit, onOpenCamera: () -> Unit, onOpen
                 if (rows.isEmpty()) {
                     item(key = "none") {
                         Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Maco(MacoMood.Curious, width = 120.dp)
+                            MauMau(MauMauMood.Curious, width = 120.dp)
                             Spacer(Modifier.height(12.dp))
                             Text("Belum ada kucing di sini…", style = MacatType.titleLg, color = MacatPalette.Ink900)
                             Spacer(Modifier.height(12.dp))
@@ -178,7 +178,7 @@ fun MyCatsScreen(onOpenSticker: (Long) -> Unit, onOpenCamera: () -> Unit, onOpen
                 Modifier.fillMaxWidth().background(MacatPalette.Ink900, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Maco(MacoMood.Happy, width = 28.dp, breathe = false)
+                MauMau(MauMauMood.Happy, width = 28.dp, breathe = false)
                 Spacer(Modifier.width(10.dp))
                 Text(msg ?: "", style = MacatType.bodyMd, color = Color.White)
             }
@@ -193,7 +193,7 @@ private fun filterLabel(state: MyCatsState): String = when (val f = state.filter
     is CatFilter.Name -> f.name
 }
 
-/** Lime header: feather wand, Maco in his bed, a hand teasing him, the import button and the level card. */
+/** Lime header: feather wand, MauMau in his bed, a hand teasing him, the import button and the level card. */
 @Composable
 private fun Header(state: MyCatsState, onImport: () -> Unit, onOpenLevels: () -> Unit) {
     Box(Modifier.fillMaxWidth()) {
@@ -211,9 +211,9 @@ private fun Header(state: MyCatsState, onImport: () -> Unit, onOpenLevels: () ->
 }
 
 /**
- * The hand teasing Maco with the feather wand. Idle: the wand sways in the hand.
- * Drag sideways: the hand follows the finger and the feather swings over Maco, springing back on release.
- * Tap: a quick wiggle and Maco hops. Maco leans towards the feather the whole time.
+ * The hand teasing MauMau with the feather wand. Idle: the wand sways in the hand.
+ * Drag sideways: the hand follows the finger and the feather swings over MauMau, springing back on release.
+ * Tap: a quick wiggle and MauMau hops. MauMau leans towards the feather the whole time.
  */
 @Composable
 private fun CatToyScene() {
@@ -230,9 +230,9 @@ private fun CatToyScene() {
     )
     val drag = remember { androidx.compose.animation.core.Animatable(0f) }   // dp the finger moved sideways
     val wiggle = remember { androidx.compose.animation.core.Animatable(0f) } // extra degrees on tap
-    val hop = remember { androidx.compose.animation.core.Animatable(0f) }    // Maco's jump, dp (negative = up)
+    val hop = remember { androidx.compose.animation.core.Animatable(0f) }    // MauMau's jump, dp (negative = up)
 
-    fun macoHop() = scope.launch {
+    fun mauMauHop() = scope.launch {
         hop.animateTo(-14f, androidx.compose.animation.core.tween(140))
         hop.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 400f))
     }
@@ -250,14 +250,14 @@ private fun CatToyScene() {
                     scope.launch {
                         for (a in listOf(18f, -14f, 10f, -6f, 0f)) wiggle.animateTo(a, androidx.compose.animation.core.tween(90))
                     }
-                    macoHop()
+                    mauMauHop()
                 }
             }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
                     onDragEnd = {
                         scope.launch { drag.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.3f, stiffness = 180f)) }
-                        macoHop()
+                        mauMauHop()
                     },
                     onDragCancel = { scope.launch { drag.animateTo(0f, androidx.compose.animation.core.spring()) } },
                 ) { change, dx ->
@@ -274,7 +274,7 @@ private fun CatToyScene() {
         ) {
             Image(painterResource(R.drawable.ill_feather_wand), null, Modifier.size(220.dp, 146.dp).rotate(-14.32f))
         }
-        MacoInBed(
+        MauMauInBed(
             255.dp, Modifier.align(Alignment.TopCenter).offset(y = 97.dp),
             catModifier = Modifier.graphicsLayer {
                 rotationZ = angle * 0.3f
@@ -412,14 +412,14 @@ private fun StaggerIn(index: Int, content: @Composable () -> Unit) {
     Box(Modifier.graphicsLayer { translationY = (1 - p.value) * 24.dp.toPx(); alpha = p.value.coerceIn(0f, 1f) }) { content() }
 }
 
-/** 12 My Cats · Kosong — Maco asleep in his bed, an empty shelf waiting for the first cat. */
+/** 12 My Cats · Kosong — MauMau asleep in his bed, an empty shelf waiting for the first cat. */
 @Composable
 private fun EmptyCats(onCamera: () -> Unit, onImport: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 130.dp)) {
         Box(Modifier.fillMaxWidth()) {
             LimeHeader(292.dp)
             Box(Modifier.fillMaxWidth().statusBarsPadding().pullUp(40.dp)) {
-                MacoInBed(255.dp, Modifier.align(Alignment.TopCenter).offset(y = 97.dp), mood = MacoMood.Sleep)
+                MauMauInBed(255.dp, Modifier.align(Alignment.TopCenter).offset(y = 97.dp), mood = MauMauMood.Sleep)
                 ChunkyIconButton(
                     R.drawable.ic_gallery, "Impor dari galeri", onImport,
                     Modifier.align(Alignment.TopEnd).offset(x = (-19).dp, y = 40.dp), kind = IconButtonKind.Cream,
@@ -429,7 +429,7 @@ private fun EmptyCats(onCamera: () -> Unit, onImport: () -> Unit) {
                         Text("Belum ada kucing di sini", style = MacatType.titleLg.copy(fontSize = MacatType.headlineMd.fontSize * 0.92f), color = MacatPalette.Ink900, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Maco ketiduran nungguin. Potret kucing pertamamu, nanti otomatis masuk koleksi di sini.",
+                            "MauMau ketiduran nungguin. Potret kucing pertamamu, nanti otomatis masuk koleksi di sini.",
                             style = MacatType.bodyMd.copy(fontSize = MacatType.bodyLg.fontSize * 0.94f, lineHeight = MacatType.bodyLg.lineHeight),
                             color = MacatPalette.Ink500, textAlign = TextAlign.Center,
                         )

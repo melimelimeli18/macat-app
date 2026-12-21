@@ -66,7 +66,7 @@ fun MacatSheet(
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     handleColor: Color = MacatPalette.Cream200,
-    /** Height of [topDecor] that sticks out above the sheet's top edge (e.g. Maco peeking over it). */
+    /** Height of [topDecor] that sticks out above the sheet's top edge (e.g. MauMau peeking over it). */
     decorHeight: androidx.compose.ui.unit.Dp = 0.dp,
     /** Drawn over the sheet's top edge, unclipped; the sheet panel starts [decorHeight] below it. */
     topDecor: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
@@ -106,10 +106,10 @@ fun MacatSheet(
     }
 }
 
-/** Dialog with Maco peeking out of the top edge (DESIGN_SYSTEM §10.12). */
+/** Dialog with MauMau peeking out of the top edge (DESIGN_SYSTEM §10.12). */
 @Composable
-fun MacoDialog(
-    mood: MacoMood,
+fun MauMauDialog(
+    mood: MauMauMood,
     title: String,
     body: String,
     confirmText: String,
@@ -121,12 +121,12 @@ fun MacoDialog(
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val pop = remember { Animatable(0.85f) }
-        val macoY = remember { Animatable(40f) }
+        val mauMauY = remember { Animatable(40f) }
         LaunchedEffect(Unit) {
             pop.animateTo(1f, MacatMotion.bouncy())
         }
         LaunchedEffect(Unit) {
-            kotlinx.coroutines.delay(80); macoY.animateTo(0f, MacatMotion.bouncy())
+            kotlinx.coroutines.delay(80); mauMauY.animateTo(0f, MacatMotion.bouncy())
         }
         Box(Modifier.padding(horizontal = 24.dp).widthIn(max = 340.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }) {
             ChunkyCard(Modifier.padding(top = 70.dp).fillMaxWidth(), radius = 28.dp) {
@@ -143,7 +143,7 @@ fun MacoDialog(
                     TextAction(dismissText, onDismiss, Modifier.padding(top = 4.dp))
                 }
             }
-            Maco(mood, Modifier.align(Alignment.TopCenter).offset(y = macoY.value.dp), width = 128.dp)
+            MauMau(mood, Modifier.align(Alignment.TopCenter).offset(y = mauMauY.value.dp), width = 128.dp)
         }
     }
 }

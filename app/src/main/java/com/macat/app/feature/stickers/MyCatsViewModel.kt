@@ -103,7 +103,7 @@ class MyCatsViewModel(app: Application) : AndroidViewModel(app) {
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (t: Throwable) { android.util.Log.e("MaCat", "import failed: $uri", t) }
             }
-            importing.value = if (made > 0) "$made kucing baru!" + (if (fish > 0) " +$fish ikan 🐟" else "") else "Maco nggak nemu kucing di foto itu 🙀"
+            importing.value = if (made > 0) "$made kucing baru!" + (if (fish > 0) " +$fish ikan 🐟" else "") else "MauMau nggak nemu kucing di foto itu 🙀"
             kotlinx.coroutines.delay(2500)
             importing.value = null
         }

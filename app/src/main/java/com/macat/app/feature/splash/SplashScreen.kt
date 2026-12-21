@@ -29,11 +29,11 @@ private val SplashRoad = Color(0xFF7E7B7E)
 private const val SPLASH_MS = 4000
 private const val FADE_MS = 450
 
-/** Start screen: the first thing after tapping the app icon. Maco on a sunny sidewalk, then into the app. */
+/** Start screen: the first thing after tapping the app icon. MauMau on a sunny sidewalk, then into the app. */
 @Composable
 fun SplashScreen(onDone: () -> Unit) {
     val fade = remember { Animatable(0f) }
-    // Slow zoom towards Maco over the whole splash, so the art feels alive rather than frozen.
+    // Slow zoom towards MauMau over the whole splash, so the art feels alive rather than frozen.
     val zoom = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
         launch { zoom.animateTo(1.05f, tween(SPLASH_MS, easing = LinearEasing)) }

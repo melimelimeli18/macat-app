@@ -73,8 +73,8 @@ import com.macat.app.ui.components.MacatChip
 import com.macat.app.ui.components.MacatSheet
 import com.macat.app.ui.components.MacatTag
 import com.macat.app.ui.components.MacatTopBar
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.PawLoader
 import com.macat.app.ui.components.StickerBadge
 import com.macat.app.ui.components.StickerTile
@@ -205,7 +205,7 @@ fun CollageEditorScreen(
                 Spacer(Modifier.height(8.dp))
                 if (s.trayStickers.isEmpty()) {
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Maco(MacoMood.Sleep, width = 56.dp)
+                        MauMau(MauMauMood.Sleep, width = 56.dp)
                         Spacer(Modifier.width(8.dp))
                         Text("Belum ada stiker. Potret kucing dulu, yuk!", style = MacatType.bodyMd, color = MacatPalette.Ink500)
                     }

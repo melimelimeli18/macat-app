@@ -109,7 +109,7 @@ private data class PatCat(val key: String, val name: String, val stickerPath: St
 private fun stickerName(s: StickerWithPhoto, all: List<StickerWithPhoto>): String = s.displayName
 
 /**
- * 24–28b PatPat: Maco lives in slot 1, the user's chosen cats in the other slots.
+ * 24–28b PatPat: MauMau lives in slot 1, the user's chosen cats in the other slots.
  * Cats get hungry (food bought with fish from new photos) and love being patted on the head.
  */
 @Composable
@@ -120,7 +120,7 @@ fun PatPatScreen(onOpenCamera: () -> Unit = {}) {
     val stickers by remember { c.repo.observeStickers() }.collectAsState(emptyList())
     val data by remember { c.patPat.data }.collectAsState(null)
     val pats by remember { c.settings.patCounts }.collectAsState(emptyMap())
-    LaunchedEffect(Unit) { c.patPat.ensureMaco() }
+    LaunchedEffect(Unit) { c.patPat.ensureMauMau() }
 
     // "Now", refreshed every minute so hunger counts down while the screen is open.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -130,9 +130,9 @@ fun PatPatScreen(onOpenCamera: () -> Unit = {}) {
     val d = data ?: return Box(Modifier.fillMaxSize().dotGrid())
     val slotCount = PatPatStore.slotCount(stickers.size)
     val byKey = remember(stickers) { stickers.associateBy { "s${it.id}" } }
-    // Slot 0 is Maco; slot i ≥ 1 is d.slots[i - 1], empty when unset or the sticker was deleted.
+    // Slot 0 is MauMau; slot i ≥ 1 is d.slots[i - 1], empty when unset or the sticker was deleted.
     val slots: List<PatCat?> = List(slotCount) { i ->
-        if (i == 0) PatCat(PatPatStore.MACO, "Maco", null)
+        if (i == 0) PatCat(PatPatStore.MAUMAU, "MauMau", null)
         else d.slots.getOrNull(i - 1)?.let { k -> byKey[k]?.let { PatCat(k, stickerName(it, stickers), it.filePath) } }
     }
     var index by rememberSaveable { mutableIntStateOf(0) }
@@ -253,7 +253,7 @@ fun PatPatScreen(onOpenCamera: () -> Unit = {}) {
             onDismiss = { showPick = false },
             onOpenCamera = { showPick = false; onOpenCamera() },
         ) { s ->
-            // Slot 1 (Maco) never changes: picking from it fills the first empty slot instead.
+            // Slot 1 (MauMau) never changes: picking from it fills the first empty slot instead.
             val target = if (index > 0) index - 1 else slots.indexOfFirst { it == null }.takeIf { it > 0 }?.minus(1) ?: 0
             c.patPat.setSlot(target, "s${s.id}")
             showPick = false
@@ -313,7 +313,7 @@ private fun CatStage(
                 )
             } else {
                 Image(
-                    painterResource(R.drawable.maco_happy), "Maco",
+                    painterResource(R.drawable.maumau_happy), "MauMau",
                     Modifier.offset(x = 50.dp, y = 78.dp).size(190.dp, 149.dp).then(squash),
                     contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter,
                 )

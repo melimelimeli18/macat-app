@@ -60,8 +60,8 @@ import com.macat.app.feature.settings.SettingsSheet
 import com.macat.app.ui.components.ChunkyCard
 import com.macat.app.ui.components.ChunkyIconButton
 import com.macat.app.ui.components.MacatChip
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.theme.MacatPalette
 import com.macat.app.ui.theme.MacatType
 import kotlinx.coroutines.launch
@@ -235,7 +235,7 @@ fun MapScreen(onOpenGallery: (spotId: Long, stickerId: Long?) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         AndroidView({ mapView }, Modifier.fillMaxSize())
 
-        // Header (Figma 20): lime band with Maco + title, filter chips in a white card overlapping its bottom edge.
+        // Header (Figma 20): lime band with MauMau + title, filter chips in a white card overlapping its bottom edge.
         com.macat.app.ui.components.LimeHeader(
             androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 122.dp,
         )
@@ -244,7 +244,7 @@ fun MapScreen(onOpenGallery: (spotId: Long, stickerId: Long?) -> Unit) {
                 Box(
                     Modifier.size(44.dp).background(MacatPalette.Honey400, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.BottomCenter,
-                ) { Maco(MacoMood.Happy, width = 36.dp) }
+                ) { MauMau(MauMauMood.Happy, width = 36.dp) }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Peta Kucing", style = MacatType.titleLg, color = MacatPalette.White)
@@ -270,14 +270,14 @@ fun MapScreen(onOpenGallery: (spotId: Long, stickerId: Long?) -> Unit) {
         if (mapSpots.isEmpty() && style != null) {
             ChunkyCard(Modifier.align(Alignment.Center).padding(32.dp)) {
                 Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Maco(MacoMood.Curious, width = 96.dp)
+                    MauMau(MauMauMood.Curious, width = 96.dp)
                     Spacer(Modifier.height(8.dp))
                     Text("Belum ada kucing di peta", style = MacatType.titleMd, color = MacatPalette.Ink900)
                     Text(
                         when {
                             spots.isNotEmpty() -> "Coba ganti filter di atas."
                             c.location.hasPermission() -> "Potret kucing pakai kamera, nanti tempat ketemunya muncul di sini."
-                            else -> "Nyalakan lokasi di ⚙ supaya Maco ingat tempat kamu ketemu kucing."
+                            else -> "Nyalakan lokasi di ⚙ supaya MauMau ingat tempat kamu ketemu kucing."
                         },
                         style = MacatType.bodyMd, color = MacatPalette.Ink500,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -376,7 +376,7 @@ private fun setupLayers(context: Context, st: Style) {
     )
 }
 
-/** Maco pin + orange count badge, drawn once per (count, selected). */
+/** MauMau pin + orange count badge, drawn once per (count, selected). */
 private fun pinBitmap(context: Context, count: Int, selected: Boolean): Bitmap {
     val d = context.resources.displayMetrics.density
     val pin = ContextCompat.getDrawable(context, if (selected) R.drawable.pin_selected else R.drawable.pin_single)!!

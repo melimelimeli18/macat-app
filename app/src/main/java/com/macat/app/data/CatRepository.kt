@@ -116,7 +116,7 @@ class CatRepository(
             catch (t: Throwable) {
                 // ML Kit / bitmap failures (incl. OOM on big photos) must not take the whole app down.
                 android.util.Log.e("MaCat", "processPhoto failed", t)
-                ProcessResult.Failed("Maco gagal memproses foto ini. Coba foto lain, ya.")
+                ProcessResult.Failed("MauMau gagal memproses foto ini. Coba foto lain, ya.")
             }
         }
 

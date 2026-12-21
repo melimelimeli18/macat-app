@@ -57,8 +57,8 @@ import com.macat.app.ui.components.ChunkyCard
 import com.macat.app.ui.components.ChunkyIconButton
 import com.macat.app.ui.components.IconButtonKind
 import com.macat.app.ui.components.LimeHeader
-import com.macat.app.ui.components.Maco
-import com.macat.app.ui.components.MacoMood
+import com.macat.app.ui.components.MauMau
+import com.macat.app.ui.components.MauMauMood
 import com.macat.app.ui.components.dotGrid
 import com.macat.app.ui.components.pullUp
 import com.macat.app.ui.theme.MacatPalette
@@ -97,8 +97,8 @@ fun LevelPathScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Box(Modifier.fillMaxWidth()) {
                 LimeHeader(236.dp) {
-                    Maco(
-                        MacoMood.Peek, Modifier.align(Alignment.BottomEnd).offset(x = (-12).dp, y = 34.dp),
+                    MauMau(
+                        MauMauMood.Peek, Modifier.align(Alignment.BottomEnd).offset(x = (-12).dp, y = 34.dp),
                         width = 150.dp,
                     )
                 }

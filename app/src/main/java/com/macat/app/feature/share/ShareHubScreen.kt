@@ -68,7 +68,7 @@ import com.macat.app.ui.components.ChunkySurface
 import com.macat.app.ui.components.ContactShadow
 import com.macat.app.ui.components.LimeHeader
 import com.macat.app.ui.components.MacatSheet
-import com.macat.app.ui.components.MacoInBed
+import com.macat.app.ui.components.MauMauInBed
 import com.macat.app.ui.components.NameTag
 import com.macat.app.ui.components.Plank
 import com.macat.app.ui.components.SisalPost
@@ -118,7 +118,7 @@ fun ShareHubScreen(onOpenEditor: (String) -> Unit, onOpenCollage: (Long) -> Unit
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth()) {
                 LimeHeader(260.dp) // the hero card overlaps the header edge like in Figma
-                MacoInBed(204.dp, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 90.dp))
+                MauMauInBed(204.dp, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 90.dp))
                 BgPaw(34.dp, 18f, Modifier.offset(x = 311.dp, y = 526.dp))
                 Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp).padding(top = 12.dp)) {
                     Row(Modifier.fillMaxWidth().height(170.dp), verticalAlignment = Alignment.Top) {

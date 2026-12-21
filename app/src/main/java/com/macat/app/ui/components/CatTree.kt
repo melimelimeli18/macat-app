@@ -51,32 +51,32 @@ fun LimeHeader(height: Dp, modifier: Modifier = Modifier, content: @Composable B
 }
 
 /**
- * Maco sitting in the round cat bed (Figma: bed back → Maco → bed front).
- * Proportions from the My Cats / Bagikan headers: bed W × 0.624W, Maco 0.654W wide, 0.078W above the bed.
+ * MauMau sitting in the round cat bed (Figma: bed back → MauMau → bed front).
+ * Proportions from the My Cats / Bagikan headers: bed W × 0.624W, MauMau 0.654W wide, 0.078W above the bed.
  */
 @Composable
-fun MacoInBed(
+fun MauMauInBed(
     width: Dp,
     modifier: Modifier = Modifier,
-    mood: MacoMood = MacoMood.Happy,
-    /** Applied to Maco only (not the bed), e.g. to make him lean or hop. */
+    mood: MauMauMood = MauMauMood.Happy,
+    /** Applied to MauMau only (not the bed), e.g. to make him lean or hop. */
     catModifier: Modifier = Modifier,
 ) {
     val bedH = width * 0.6241f
-    val macoW = width * 0.6542f
+    val mauMauW = width * 0.6542f
     val lift = width * 0.0784f
     Box(modifier.size(width, bedH + lift), contentAlignment = Alignment.TopCenter) {
         Image(painterResource(R.drawable.patpat_bed_back), null, Modifier.offset(y = lift).size(width, bedH), contentScale = ContentScale.FillBounds)
-        if (mood == MacoMood.Sleep) {
-            // Figma "Maco / Sleep in bed": a curled-up head with floating Zs, exported 183 × 179 from (45, -47.1) on a 255-wide bed.
+        if (mood == MauMauMood.Sleep) {
+            // Figma "MauMau / Sleep in bed": a curled-up head with floating Zs, exported 183 × 179 from (45, -47.1) on a 255-wide bed.
             val s = width / 255.dp
             Image(
-                painterResource(R.drawable.maco_sleep_bed), "Maco tidur",
+                painterResource(R.drawable.maumau_sleep_bed), "MauMau tidur",
                 Modifier.align(Alignment.TopStart).wrapContentSize(Alignment.TopStart, unbounded = true)
                     .offset(x = 45.dp * s, y = (-47.1).dp * s).size(183.dp * s, 179.dp * s),
             )
         } else {
-            Maco(mood, catModifier, width = macoW, breathe = true)
+            MauMau(mood, catModifier, width = mauMauW, breathe = true)
         }
         Image(painterResource(R.drawable.patpat_bed_front), null, Modifier.offset(y = lift).size(width, bedH), contentScale = ContentScale.FillBounds)
     }

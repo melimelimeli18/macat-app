@@ -26,7 +26,7 @@ data class PatPatData(
     val fish: Int = PatPatStore.STARTER_FISH,
     /** Photos that already earned fish today (max [PatPatStore.DAILY_REWARDS]). */
     val rewardedToday: Int = 0,
-    /** Cat keys in slots 2, 3, … ("s<stickerId>", or null when empty). Slot 1 is always Maco. */
+    /** Cat keys in slots 2, 3, … ("s<stickerId>", or null when empty). Slot 1 is always MauMau. */
     val slots: List<String?> = emptyList(),
     /** Epoch millis until which each cat is full, by cat key ("maco", "s<id>"). */
     val fullUntil: Map<String, Long> = emptyMap(),
@@ -38,7 +38,7 @@ data class FishReward(val gained: Int, val rewardedToday: Int)
 /**
  * PatPat economy, kept on the device in DataStore:
  * photos earn fish (camera +5, gallery import +1, max 10 rewarded photos a day), fish buy food,
- * food keeps a cat full for some days. Slot 1 is Maco; more slots unlock as the collection grows.
+ * food keeps a cat full for some days. Slot 1 is MauMau; more slots unlock as the collection grows.
  */
 class PatPatStore(private val context: Context) {
     private object Keys {
@@ -105,11 +105,11 @@ class PatPatStore(private val context: Context) {
         }
     }
 
-    /** Maco starts full for a few days the first time PatPat opens. */
-    suspend fun ensureMaco(now: Long = System.currentTimeMillis()) {
-        if (context.patPatStore.data.first()[longPreferencesKey(FULL_PREFIX + MACO)] != null) return
+    /** MauMau starts full for a few days the first time PatPat opens. */
+    suspend fun ensureMauMau(now: Long = System.currentTimeMillis()) {
+        if (context.patPatStore.data.first()[longPreferencesKey(FULL_PREFIX + MAUMAU)] != null) return
         context.patPatStore.edit { p ->
-            val key = longPreferencesKey(FULL_PREFIX + MACO)
+            val key = longPreferencesKey(FULL_PREFIX + MAUMAU)
             if (p[key] == null) p[key] = now + 3 * DAY_MS
         }
     }
@@ -120,7 +120,8 @@ class PatPatStore(private val context: Context) {
     private fun encodeSlots(slots: List<String?>): String = slots.joinToString(",") { it ?: "" }
 
     companion object {
-        const val MACO = "maco"
+        /** Storage key for MauMau stays "maco" so pats and fullness saved by older builds still load. */
+        const val MAUMAU = "maco"
         const val STARTER_FISH = 10
         const val CAMERA_FISH = 5
         const val IMPORT_FISH = 1
@@ -132,7 +133,7 @@ class PatPatStore(private val context: Context) {
         const val DAY_MS = 24L * 60 * 60 * 1000
         private const val FULL_PREFIX = "full_until_"
 
-        /** Total PatPat slots (Maco included): 2 at the start, one more at 25 cats, then every 25 more. */
+        /** Total PatPat slots (MauMau included): 2 at the start, one more at 25 cats, then every 25 more. */
         fun slotCount(totalCats: Int): Int = 2 + totalCats / 25
 
         /** Cats needed for the next slot. */
