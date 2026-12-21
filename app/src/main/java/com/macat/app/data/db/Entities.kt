@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+/** DEMO is no longer created but stays so rows saved by older builds still load. */
 enum class PhotoSource { CAMERA, IMPORT, DEMO }
 enum class LocationSource { GPS, EXIF, MANUAL, NONE }
 
@@ -70,7 +71,9 @@ data class CollageEntity(
     val slots: String,
     val exportedPath: String? = null,
     val createdAt: Long,
-)
+) {
+    val stickerIds: List<Long> get() = slots.split(",").mapNotNull { it.toLongOrNull() }
+}
 
 /** A sticker joined with its source photo. */
 data class StickerWithPhoto(
@@ -91,3 +94,6 @@ data class StickerWithPhoto(
     val lat: Double?,
     val lng: Double?,
 )
+
+/** Name shown everywhere for a cat: the user's name for it, or "Kucing #<id>" until it has one. */
+val StickerWithPhoto.displayName: String get() = catName?.takeIf { it.isNotBlank() } ?: "Kucing #$id"

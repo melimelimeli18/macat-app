@@ -44,7 +44,7 @@ class MediaStorage(private val context: Context) {
             }
         }
 
-    /** Saves a bitmap (collage or demo photo) to the "MaCat" album. No EXIF is written. */
+    /** Saves a bitmap (e.g. a collage) to the "MaCat" album. No EXIF is written. */
     fun saveToGallery(bitmap: Bitmap, displayName: String, png: Boolean = true): Uri? {
         val mime = if (png) "image/png" else "image/jpeg"
         val values = newGalleryEntry(displayName, mime)

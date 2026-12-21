@@ -30,11 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.macat.app.container
+import com.macat.app.data.DEFAULT_USER_NAME
 import com.macat.app.data.MacatSettings
 import com.macat.app.ui.components.ButtonKind
 import com.macat.app.ui.components.ChunkyButton
 import com.macat.app.ui.components.MacatSheet
-import com.macat.app.ui.components.PawLoader
 import com.macat.app.ui.theme.MacatPalette
 import com.macat.app.ui.theme.MacatType
 import kotlinx.coroutines.launch
@@ -46,13 +46,12 @@ fun SettingsSheet(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val settings by c.settings.settings.collectAsState(MacatSettings())
     var name by remember(settings.userName) { mutableStateOf(settings.userName) }
-    val seeding by c.demo.progress.collectAsState()
     var cleared by remember { mutableStateOf(false) }
     val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         scope.launch { c.settings.setLocationEnabled(res.values.any { it }) }
     }
 
-    MacatSheet(onDismiss = { scope.launch { c.settings.setUserName(name.ifBlank { "Pemburu Kucing" }) }; onDismiss() }) {
+    MacatSheet(onDismiss = { scope.launch { c.settings.setUserName(name.ifBlank { DEFAULT_USER_NAME }) }; onDismiss() }) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text("Pengaturan", style = MacatType.headlineMd, color = MacatPalette.Ink900)
             Spacer(Modifier.height(16.dp))
@@ -78,25 +77,6 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                 { scope.launch { c.repo.clearLocations(); cleared = true } },
                 Modifier.fillMaxWidth(), kind = ButtonKind.Soft, height = 48.dp, textStyle = MacatType.labelMd, enabled = !cleared,
             )
-            Spacer(Modifier.height(8.dp))
-            if (seeding != null) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PawLoader(tint = MacatPalette.Honey500)
-                    Spacer(Modifier.padding(4.dp))
-                    Text(seeding!!, style = MacatType.bodyMd, color = MacatPalette.Ink500)
-                }
-            } else {
-                ChunkyButton(
-                    if (settings.demoLoaded) "Kucing contoh sudah dimuat" else "Muat 12 kucing contoh",
-                    {
-                        c.appScope.launch {
-                            val center = if (c.location.hasPermission()) c.location.current() else null
-                            c.demo.seed(center)
-                        }
-                    },
-                    Modifier.fillMaxWidth(), kind = ButtonKind.Brand, height = 48.dp, textStyle = MacatType.labelMd, enabled = !settings.demoLoaded,
-                )
-            }
             Spacer(Modifier.height(12.dp))
             Text(
                 "Semua pemrosesan foto dilakukan di HP. Tidak ada foto yang diunggah ke server. Peta: © OpenStreetMap contributors · OpenFreeMap.",
