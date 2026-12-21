@@ -91,21 +91,20 @@ class CatRepository(
         id
     }
 
-    /** Copies a picked/demo image into app storage so it stays readable after the picker grant ends. */
-    suspend fun importImage(source: Uri, takenAt: Long? = null, demoLocation: GeoPoint? = null, photoSource: PhotoSource = PhotoSource.IMPORT): Long =
+    /** Copies a picked image into app storage so it stays readable after the picker grant ends. */
+    suspend fun importImage(source: Uri): Long =
         withContext(Dispatchers.IO) {
             val exif = storage.readExifLocation(source)
             val dir = File(context.filesDir, "originals").apply { mkdirs() }
             val file = File(dir, "import_${System.currentTimeMillis()}_${(0..9999).random()}.jpg")
             context.contentResolver.openInputStream(source)?.use { input -> file.outputStream().use { input.copyTo(it) } }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-            val loc = demoLocation ?: exif?.let { GeoPoint(it.first, it.second) }
             registerPhoto(
                 uri = uri,
-                source = photoSource,
-                location = loc,
-                locationSource = if (demoLocation != null) LocationSource.MANUAL else LocationSource.EXIF,
-                takenAt = takenAt ?: System.currentTimeMillis(),
+                source = PhotoSource.IMPORT,
+                location = exif?.let { GeoPoint(it.first, it.second) },
+                locationSource = LocationSource.EXIF,
+                takenAt = System.currentTimeMillis(),
             )
         }
 
@@ -117,7 +116,7 @@ class CatRepository(
             catch (t: Throwable) {
                 // ML Kit / bitmap failures (incl. OOM on big photos) must not take the whole app down.
                 android.util.Log.e("MaCat", "processPhoto failed", t)
-                ProcessResult.Failed("MauMau gagal memproses foto ini. Coba foto lain, ya.")
+                ProcessResult.Failed("Maco gagal memproses foto ini. Coba foto lain, ya.")
             }
         }
 
@@ -264,6 +263,17 @@ class CatRepository(
     // ---------- Collages ----------
     suspend fun saveCollage(c: CollageEntity): Long = if (c.id == 0L) db.collages().insert(c) else c.also { db.collages().update(it) }.id
     suspend fun collage(id: Long): CollageEntity? = db.collages().get(id)
+    fun observeCollages(): Flow<List<CollageEntity>> = db.collages().observeAll()
+
+    /** Sticker ids already placed in a saved collage (a cat can only be in one collage), except [exceptCollageId]. */
+    suspend fun stickersInCollages(exceptCollageId: Long? = null): Set<Long> =
+        db.collages().all().filter { it.id != exceptCollageId }.flatMapTo(mutableSetOf()) { it.stickerIds }
+
+    /** Removes a collage from the archive (and its exported PNG), freeing its cats for other collages. */
+    suspend fun deleteCollage(id: Long) = withContext(Dispatchers.IO) {
+        db.collages().get(id)?.exportedPath?.let { File(it).delete() }
+        db.collages().delete(id)
+    }
 
     companion object {
         const val SPOT_RADIUS_M = 50.0

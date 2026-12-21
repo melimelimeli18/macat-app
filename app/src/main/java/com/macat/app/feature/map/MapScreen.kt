@@ -12,6 +12,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -231,25 +235,35 @@ fun MapScreen(onOpenGallery: (spotId: Long, stickerId: Long?) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         AndroidView({ mapView }, Modifier.fillMaxSize())
 
+        // Header (Figma 20): lime band with Maco + title, filter chips in a white card overlapping its bottom edge.
+        com.macat.app.ui.components.LimeHeader(
+            androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 122.dp,
+        )
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp)) {
-            ChunkyCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), radius = 24.dp) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Peta Kucing", style = MacatType.headlineMd, color = MacatPalette.Ink900)
-                        val label = when (filter) { MapFilter.Month -> "bulan ini"; MapFilter.All -> "semua"; MapFilter.Favorites -> "favorit"; is MapFilter.Name -> (filter as MapFilter.Name).name }
-                        Text("${filtered.size} kucing · ${mapSpots.size} spot · $label", style = MacatType.caption, color = MacatPalette.Ink400)
-                    }
-                    ChunkyIconButton(R.drawable.ic_settings, "Pengaturan", { showSettings = true })
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(44.dp).background(MacatPalette.Honey400, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.BottomCenter,
+                ) { Maco(MacoMood.Happy, width = 36.dp) }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Peta Kucing", style = MacatType.titleLg, color = MacatPalette.White)
+                    val label = when (val f = filter) { MapFilter.Month -> "bulan ini"; MapFilter.All -> "semua"; MapFilter.Favorites -> "favorit"; is MapFilter.Name -> f.name }
+                    Text("${filtered.size} kucing · ${mapSpots.size} spot · $label", style = MacatType.caption, color = MacatPalette.White.copy(alpha = 0.9f))
                 }
+                ChunkyIconButton(R.drawable.ic_settings, "Pengaturan", { showSettings = true })
             }
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item { MacatChip("Bulan ini", filter == MapFilter.Month, { filter = MapFilter.Month; selected = null }) }
-                item { MacatChip("Semua", filter == MapFilter.All, { filter = MapFilter.All; selected = null }) }
-                item { MacatChip("Favorit", filter == MapFilter.Favorites, { filter = MapFilter.Favorites; selected = null }, icon = R.drawable.ic_heart_paw, iconTint = MacatPalette.Cherry) }
-                items(names) { n -> MacatChip(n, filter == MapFilter.Name(n), { filter = MapFilter.Name(n); selected = null }) }
+            Spacer(Modifier.height(14.dp))
+            ChunkyCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), radius = 22.dp) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item { MacatChip("Bulan ini", filter == MapFilter.Month, { filter = MapFilter.Month; selected = null }) }
+                    item { MacatChip("Semua", filter == MapFilter.All, { filter = MapFilter.All; selected = null }) }
+                    item { MacatChip("Favorit", filter == MapFilter.Favorites, { filter = MapFilter.Favorites; selected = null }, icon = R.drawable.ic_heart_solid, iconTint = MacatPalette.Cherry) }
+                    items(names) { n -> MacatChip(n, filter == MapFilter.Name(n), { filter = MapFilter.Name(n); selected = null }) }
+                }
             }
         }
 
@@ -260,9 +274,13 @@ fun MapScreen(onOpenGallery: (spotId: Long, stickerId: Long?) -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     Text("Belum ada kucing di peta", style = MacatType.titleMd, color = MacatPalette.Ink900)
                     Text(
-                        if (spots.isEmpty()) "Nyalakan lokasi di ⚙ supaya MauMau ingat tempat kamu ketemu kucing."
-                        else "Coba ganti filter di atas.",
+                        when {
+                            spots.isNotEmpty() -> "Coba ganti filter di atas."
+                            c.location.hasPermission() -> "Potret kucing pakai kamera, nanti tempat ketemunya muncul di sini."
+                            else -> "Nyalakan lokasi di ⚙ supaya Maco ingat tempat kamu ketemu kucing."
+                        },
                         style = MacatType.bodyMd, color = MacatPalette.Ink500,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
                 }
             }
@@ -301,15 +319,15 @@ private fun recolor(style: Style) {
     style.layers.forEach { layer ->
         val id = layer.id.lowercase()
         when (layer) {
-            is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor("#FBF3E4"))
+            is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor("#D9F7E1"))
             is FillLayer -> when {
-                "water" in id -> layer.setProperties(PropertyFactory.fillColor("#CDE8F6"))
-                "park" in id || "grass" in id || "wood" in id || "landcover" in id -> layer.setProperties(PropertyFactory.fillColor("#DDEFD5"))
-                "building" in id -> layer.setProperties(PropertyFactory.fillColor("#F1E4CF"))
-                "landuse" in id -> layer.setProperties(PropertyFactory.fillColor("#F6EBD8"))
+                "water" in id -> layer.setProperties(PropertyFactory.fillColor("#D3E9F8"))
+                "park" in id || "grass" in id || "wood" in id || "landcover" in id -> layer.setProperties(PropertyFactory.fillColor("#A9E6B8"))
+                "building" in id -> layer.setProperties(PropertyFactory.fillColor("#C2EDCC"))
+                "landuse" in id -> layer.setProperties(PropertyFactory.fillColor("#CDF2D6"))
             }
             is LineLayer -> when {
-                "waterway" in id -> layer.setProperties(PropertyFactory.lineColor("#CDE8F6"))
+                "waterway" in id -> layer.setProperties(PropertyFactory.lineColor("#D3E9F8"))
                 "highway" in id || "road" in id || "street" in id -> layer.setProperties(PropertyFactory.lineColor("#FFFFFF"))
             }
             else -> {}
@@ -358,7 +376,7 @@ private fun setupLayers(context: Context, st: Style) {
     )
 }
 
-/** MauMau pin + orange count badge, drawn once per (count, selected). */
+/** Maco pin + orange count badge, drawn once per (count, selected). */
 private fun pinBitmap(context: Context, count: Int, selected: Boolean): Bitmap {
     val d = context.resources.displayMetrics.density
     val pin = ContextCompat.getDrawable(context, if (selected) R.drawable.pin_selected else R.drawable.pin_single)!!

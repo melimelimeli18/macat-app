@@ -59,30 +59,54 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Bottom sheet styled per DESIGN_SYSTEM §10.12 (R28 top, cream handle, ink scrim 40%). */
+/** Bottom sheet: white, R28 top, short rounded handle, ink scrim 40%. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MacatSheet(
     onDismiss: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    handleColor: Color = MacatPalette.Cream200,
+    /** Height of [topDecor] that sticks out above the sheet's top edge (e.g. Maco peeking over it). */
+    decorHeight: androidx.compose.ui.unit.Dp = 0.dp,
+    /** Drawn over the sheet's top edge, unclipped; the sheet panel starts [decorHeight] below it. */
+    topDecor: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val handle = @Composable {
+        Box(Modifier.padding(top = 12.dp, bottom = 8.dp).size(40.dp, 5.dp).background(handleColor, CircleShape))
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MacatPalette.Cream50,
+        // With a top decoration the container is transparent and the panel is drawn below the decoration,
+        // because ModalBottomSheet clips everything to its own shape.
+        containerColor = if (topDecor == null) MacatPalette.White else Color.Transparent,
         scrimColor = MacatPalette.Ink900.copy(alpha = 0.4f),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = {
-            Box(Modifier.padding(top = 12.dp, bottom = 8.dp).size(40.dp, 5.dp).background(MacatPalette.Cream300, CircleShape))
-        },
-        contentWindowInsets = { BottomSheetDefaults.windowInsets },
+        shape = if (topDecor == null) shape else androidx.compose.ui.graphics.RectangleShape,
+        dragHandle = if (topDecor == null) handle else null,
+        // The decorated panel pads the nav bar itself, so the white reaches the screen bottom.
+        contentWindowInsets = { if (topDecor == null) BottomSheetDefaults.windowInsets else androidx.compose.foundation.layout.WindowInsets(0) },
+        tonalElevation = 0.dp,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding(), content = content)
+        if (topDecor == null) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding(), content = content)
+        } else {
+            Box(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = decorHeight).background(MacatPalette.White, shape)
+                        .padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding(),
+                ) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { handle() }
+                    content()
+                }
+                topDecor()
+            }
+        }
     }
 }
 
-/** Dialog with MauMau peeking out of the top edge (DESIGN_SYSTEM §10.12). */
+/** Dialog with Maco peeking out of the top edge (DESIGN_SYSTEM §10.12). */
 @Composable
 fun MacoDialog(
     mood: MacoMood,
@@ -197,6 +221,34 @@ fun Confetti(modifier: Modifier = Modifier, key: Any = Unit) {
             rotate(p.rot + p.vr * t, Offset(x, y)) {
                 drawRect(p.color.copy(alpha = (1.6f - t).coerceIn(0f, 1f)), Offset(x, y), Size(p.w.dp.toPx() / 2, p.h.dp.toPx() / 2))
             }
+        }
+    }
+}
+
+/** Dark toast pinned near the top (Figma "28b · Toast"): message plus an honey "OK" that closes it; auto-hides after [millis]. */
+@Composable
+fun MacatToast(
+    text: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    actionText: String = "OK",
+    millis: Long = 3500,
+    /** Runs instead of plain dismiss when the action is tapped (e.g. "PatPat" opens that tab); the toast still closes. */
+    onAction: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
+) {
+    LaunchedEffect(text) { kotlinx.coroutines.delay(millis); onDismiss() }
+    ChunkySurface(
+        modifier.fillMaxWidth(), color = MacatPalette.Ink900, foot = MacatPalette.Cream300,
+        shape = RoundedCornerShape(16.dp), depth = 3.dp, contentAlignment = Alignment.CenterStart,
+    ) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leading != null) { leading(); androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 10.dp)) }
+            Text(text, style = MacatType.bodyMd.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = MacatPalette.White, modifier = Modifier.weight(1f))
+            TextAction(actionText, { onAction?.invoke(); onDismiss() }, color = MacatPalette.Honey400)
         }
     }
 }

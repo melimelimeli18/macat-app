@@ -25,7 +25,12 @@ import kotlinx.coroutines.launch
 sealed interface CameraPhase {
     data object Searching : CameraPhase
     data class Processing(val photoUri: Uri, val step: ProcessStep) : CameraPhase
-    data class Done(val photoUri: Uri, val stickers: List<StickerEntity>) : CameraPhase
+    data class Done(
+        val photoUri: Uri,
+        val stickers: List<StickerEntity>,
+        /** Fish earned for this photo (null until the reward is stored). */
+        val fish: com.macat.app.data.FishReward? = null,
+    ) : CameraPhase
     data class NoCat(val photoId: Long, val photoUri: Uri) : CameraPhase
     data class Failed(val message: String) : CameraPhase
 }
@@ -93,7 +98,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(
                 phase = when (result) {
-                    is ProcessResult.Stickers -> CameraPhase.Done(uri, result.stickers)
+                    is ProcessResult.Stickers -> CameraPhase.Done(uri, result.stickers, c.patPat.rewardPhoto(fromCamera = true))
                     ProcessResult.NoCat -> CameraPhase.NoCat(photoId, uri)
                     is ProcessResult.Failed -> CameraPhase.Failed(result.message)
                 }

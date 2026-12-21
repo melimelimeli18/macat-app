@@ -34,23 +34,18 @@ import com.macat.app.container
 import com.macat.app.feature.camera.CameraScreen
 import com.macat.app.feature.map.MapScreen
 import com.macat.app.feature.map.SpotGalleryScreen
-import com.macat.app.feature.onboarding.CameraPermissionScreen
-import com.macat.app.feature.onboarding.OnboardingScreen
-import com.macat.app.feature.onboarding.SplashScreen
+import com.macat.app.feature.share.ShareHubScreen
+import com.macat.app.feature.splash.SplashScreen
 import com.macat.app.feature.patpat.PatPatScreen
-import com.macat.app.feature.stats.StatsScreen
 import com.macat.app.feature.stickers.MyCatsScreen
 import com.macat.app.feature.stickers.StickerDetailScreen
 import com.macat.app.feature.templates.CollageEditorScreen
 import com.macat.app.feature.templates.ShareScreen
-import com.macat.app.feature.templates.TemplatesScreen
 import com.macat.app.ui.components.FloatingBottomNav
 import com.macat.app.ui.components.MainTab
 
 object Routes {
     const val SPLASH = "splash"
-    const val ONBOARDING = "onboarding"
-    const val CAMERA_PERMISSION = "camera-permission"
     const val MAIN = "main?tab={tab}"
     fun main(tab: MainTab = MainTab.Camera) = "main?tab=${tab.name}"
     const val STICKER = "sticker/{id}"
@@ -75,20 +70,10 @@ fun MacatNavHost(nav: NavHostController = rememberNavController()) {
         popExitTransition = { slideOutHorizontally(tween(400)) { it / 3 } + fadeOut(tween(200)) },
     ) {
         composable(Routes.SPLASH, enterTransition = { fadeIn() }, exitTransition = { fadeOut(tween(300)) }) {
-            SplashScreen(onDone = { onboarded ->
-                nav.navigate(if (onboarded) Routes.main(MainTab.Cats) else Routes.ONBOARDING) {
-                    popUpTo(Routes.SPLASH) { inclusive = true }
-                }
+            // The start screen is the only intro: after it the app opens on My Cats (Camera asks for its permission itself).
+            SplashScreen(onDone = {
+                nav.navigate(Routes.main(MainTab.Cats)) { popUpTo(Routes.SPLASH) { inclusive = true } }
             })
-        }
-        composable(Routes.ONBOARDING) {
-            OnboardingScreen(onFinish = { nav.navigate(Routes.CAMERA_PERMISSION) { popUpTo(Routes.ONBOARDING) { inclusive = true } } })
-        }
-        composable(Routes.CAMERA_PERMISSION) {
-            CameraPermissionScreen(
-                onGranted = { nav.navigate(Routes.main(MainTab.Camera)) { popUpTo(0) { inclusive = true } } },
-                onLater = { nav.navigate(Routes.main(MainTab.Cats)) { popUpTo(0) { inclusive = true } } },
-            )
         }
         composable(
             Routes.MAIN,
@@ -123,7 +108,7 @@ fun MacatNavHost(nav: NavHostController = rememberNavController()) {
             ShareScreen(
                 collageId = entry.arguments!!.getLong("collageId"),
                 onBack = { nav.popBackStack() },
-                onDone = { nav.navigate(Routes.main(MainTab.Templates)) { popUpTo(0) { inclusive = true } } },
+                onDone = { nav.navigate(Routes.main(MainTab.Share)) { popUpTo(0) { inclusive = true } } },
             )
         }
         composable(
@@ -169,15 +154,18 @@ private fun MainShell(nav: NavHostController, initial: MainTab) {
                     onOpenSticker = { nav.navigate(Routes.sticker(it)) },
                     onOpenCats = { select(MainTab.Cats) },
                     onStickerLanded = { n -> context.container.unseenStickers.value += n; bounceKey++ },
+                    onOpenPatPat = { select(MainTab.PatPat) },
                 )
                 MainTab.Cats -> MyCatsScreen(
                     onOpenSticker = { nav.navigate(Routes.sticker(it)) },
                     onOpenCamera = { select(MainTab.Camera) },
                 )
-                MainTab.PatPat -> PatPatScreen()
+                MainTab.PatPat -> PatPatScreen(onOpenCamera = { select(MainTab.Camera) })
                 MainTab.Map -> MapScreen(onOpenGallery = { spot, sticker -> nav.navigate(Routes.spotGallery(spot, sticker)) })
-                MainTab.Templates -> TemplatesScreen(onOpenEditor = { id -> nav.navigate(Routes.editor(templateId = id)) })
-                MainTab.Stats -> StatsScreen()
+                MainTab.Share -> ShareHubScreen(
+                    onOpenEditor = { id -> nav.navigate(Routes.editor(templateId = id)) },
+                    onOpenCollage = { id -> nav.navigate(Routes.share(id)) },
+                )
             }
         }
         if (!navHidden || tab != MainTab.Camera) FloatingBottomNav(
@@ -185,7 +173,7 @@ private fun MainShell(nav: NavHostController, initial: MainTab) {
             onSelect = ::select,
             catsBadge = if (tab == MainTab.Cats) 0 else unseen,
             bounceKey = bounceKey,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
         )
     }
 }

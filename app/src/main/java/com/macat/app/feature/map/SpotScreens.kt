@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
@@ -50,6 +53,7 @@ import com.macat.app.R
 import com.macat.app.container
 import com.macat.app.data.db.SpotEntity
 import com.macat.app.data.db.StickerWithPhoto
+import com.macat.app.data.db.displayName
 import com.macat.app.feature.stickers.RenameSheet
 import com.macat.app.share.ShareHelper
 import com.macat.app.ui.components.ButtonKind
@@ -60,6 +64,11 @@ import com.macat.app.ui.components.MacatSheet
 import com.macat.app.ui.components.Maco
 import com.macat.app.ui.components.MacoMood
 import com.macat.app.ui.components.StickerBadge
+import com.macat.app.ui.components.StickerCutout
+import com.macat.app.ui.components.Plank
+import com.macat.app.ui.components.ContactShadow
+import com.macat.app.ui.components.NameTag
+import com.macat.app.ui.components.FavoriteDot
 import com.macat.app.ui.components.TitlePill
 import com.macat.app.ui.components.clickableNoRipple
 import com.macat.app.ui.theme.MacatPalette
@@ -87,7 +96,7 @@ private data class SpotCat(val label: String, val stickers: List<StickerWithPhot
 
 private fun catsOf(stickers: List<StickerWithPhoto>): List<SpotCat> {
     val named = stickers.filter { it.catName != null }.groupBy { it.catName!! }.map { (n, l) -> SpotCat(n, l) }
-    val unnamed = stickers.filter { it.catName == null }.map { SpotCat("Kucing #${it.id}", listOf(it)) }
+    val unnamed = stickers.filter { it.catName == null }.map { SpotCat(it.displayName, listOf(it)) }
     return (named + unnamed).sortedByDescending { it.stickers.size }
 }
 
@@ -104,32 +113,38 @@ fun SpotSheet(
     var rename by remember { mutableStateOf(false) }
     val cats = catsOf(stickers)
     val photos = stickers.map { it.photoId }.distinct().size
-    MacatSheet(onDismiss = onDismiss) {
-        Box(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(end = 96.dp)) {
-                Row(Modifier.clickableNoRipple { rename = true }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(spotName(spot), style = MacatType.headlineMd, color = MacatPalette.Ink900, maxLines = 1)
-                    Spacer(Modifier.width(6.dp))
-                    Icon(painterResource(R.drawable.ic_edit), "Ganti nama spot", tint = MacatPalette.Ink400, modifier = Modifier.size(18.dp))
-                }
-                Text(
-                    "${cats.size} kucing · $photos foto · terakhir ${relativeDays(spot.lastSeenAt)}",
-                    style = MacatType.bodyMd, color = MacatPalette.Ink500,
-                )
+    MacatSheet(
+        onDismiss = onDismiss, handleColor = MacatPalette.Green300, decorHeight = 44.dp,
+        topDecor = { Maco(MacoMood.Happy, Modifier.align(Alignment.TopEnd).padding(end = 24.dp), width = 84.dp) },
+    ) {
+        Column(Modifier.padding(end = 96.dp)) {
+            Row(Modifier.clickableNoRipple { rename = true }, verticalAlignment = Alignment.CenterVertically) {
+                Text(spotName(spot), style = MacatType.titleLg, color = MacatPalette.Ink900, maxLines = 1)
+                Spacer(Modifier.width(6.dp))
+                Icon(painterResource(R.drawable.ic_edit), "Ganti nama spot", tint = MacatPalette.Ink400, modifier = Modifier.size(16.dp))
             }
-            Maco(MacoMood.Happy, Modifier.align(Alignment.TopEnd).offset(y = (-36).dp), width = 92.dp)
+            Text(
+                "${cats.size} kucing · $photos foto · terakhir ${relativeDays(spot.lastSeenAt)}",
+                style = MacatType.caption, color = MacatPalette.Ink400,
+            )
         }
         Spacer(Modifier.height(14.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-            items(cats) { cat ->
-                Column(
-                    Modifier.width(72.dp).clickableNoRipple { onOpenGallery(cat.stickers.first().id) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    StickerBadge(cat.stickers.first().thumbPath, Modifier.size(64.dp), ring = 3.dp)
-                    Spacer(Modifier.height(4.dp))
-                    Text(cat.label, style = MacatType.labelSm, color = MacatPalette.Ink900, maxLines = 1)
-                    Text("${cat.stickers.map { it.photoId }.distinct().size} foto", style = MacatType.caption, color = MacatPalette.Ink400)
+        // Cats standing on one plank (Figma 21), cut-outs like the My Cats shelf.
+        Box(Modifier.fillMaxWidth().height(146.dp)) {
+            Plank(Modifier.offset(y = 82.dp), height = 16.dp)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 4.dp)) {
+                items(cats) { cat ->
+                    val s0 = cat.stickers.first()
+                    Box(Modifier.width(84.dp).height(146.dp).clickableNoRipple { onOpenGallery(s0.id) }) {
+                        ContactShadow(Modifier.align(Alignment.TopCenter).offset(y = 76.dp).size(64.dp, 10.dp))
+                        StickerCutout(s0.filePath, Modifier.align(Alignment.TopCenter).size(80.dp, 84.dp), contentDescription = cat.label, alignment = Alignment.BottomCenter)
+                        if (cat.stickers.any { it.isFavorite }) FavoriteDot(Modifier.align(Alignment.TopEnd), size = 22.dp)
+                        Column(Modifier.align(Alignment.TopCenter).offset(y = 92.dp).wrapContentWidth(unbounded = true), horizontalAlignment = Alignment.CenterHorizontally) {
+                            NameTag(cat.label)
+                            Spacer(Modifier.height(4.dp))
+                            Text("${cat.stickers.map { it.photoId }.distinct().size} foto", style = MacatType.caption, color = MacatPalette.Ink500)
+                        }
+                    }
                 }
             }
         }
@@ -139,7 +154,7 @@ fun SpotSheet(
                 "Rute", { ShareHelper.openRoute(context, spot.centerLat, spot.centerLng, spotName(spot)) },
                 Modifier.weight(0.4f), kind = ButtonKind.Soft, trailingIcon = R.drawable.ic_route,
             )
-            ChunkyButton("Buka Galeri Spot", { onOpenGallery(null) }, Modifier.weight(0.6f))
+            ChunkyButton("Buka Galeri Spot", { onOpenGallery(null) }, Modifier.weight(0.6f), trailingIcon = R.drawable.ic_sparkle)
         }
         Text(
             "Ketuk kucing untuk lihat fotonya di galeri", style = MacatType.caption, color = MacatPalette.Ink400,
@@ -175,7 +190,11 @@ fun SpotGalleryScreen(spotId: Long, initialStickerId: Long?, onBack: () -> Unit,
     }
     LaunchedEffect(pager.currentPage) { if (sorted.isNotEmpty()) strip.animateScrollToItem(pager.currentPage) }
 
-    Box(Modifier.fillMaxSize().background(MacatPalette.Ink900)) {
+    Box(Modifier.fillMaxSize().background(MacatPalette.Mint)) {
+        // Figma 22: lime band behind the top half of the photo.
+        com.macat.app.ui.components.LimeHeader(
+            androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 340.dp,
+        )
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 ChunkyIconButton(R.drawable.ic_arrow_left, "Kembali", onBack, Modifier.align(Alignment.CenterStart), kind = IconButtonKind.Honey)
@@ -183,14 +202,19 @@ fun SpotGalleryScreen(spotId: Long, initialStickerId: Long?, onBack: () -> Unit,
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (sorted.isEmpty()) {
-                    Text("Belum ada foto di spot ini", style = MacatType.bodyMd, color = Color.White, modifier = Modifier.align(Alignment.Center))
+                    Text("Belum ada foto di spot ini", style = MacatType.bodyMd, color = MacatPalette.Ink900, modifier = Modifier.align(Alignment.Center))
                 } else {
                     HorizontalPager(pager, Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 12.dp) { i ->
-                        AsyncImage(
-                            Uri.parse(sorted[i].mediaStoreUri), "Foto kucing",
-                            Modifier.fillMaxSize().padding(vertical = 8.dp).clip(RoundedCornerShape(24.dp)),
-                            contentScale = ContentScale.Crop,
-                        )
+                        com.macat.app.ui.components.ChunkySurface(
+                            Modifier.fillMaxSize().padding(vertical = 8.dp), color = Color.White, foot = MacatPalette.Green300,
+                            shape = RoundedCornerShape(28.dp), depth = 4.dp,
+                        ) {
+                            AsyncImage(
+                                Uri.parse(sorted[i].mediaStoreUri), "Foto kucing",
+                                Modifier.fillMaxSize().padding(6.dp).clip(RoundedCornerShape(22.dp)),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
                     }
                     Box(
                         Modifier.align(Alignment.TopEnd).padding(28.dp).background(Color(0x99231A1F), CircleShape)
@@ -205,15 +229,15 @@ fun SpotGalleryScreen(spotId: Long, initialStickerId: Long?, onBack: () -> Unit,
                     StickerBadge(cat?.thumbPath, Modifier.size(48.dp), ring = 3.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(cat?.catName ?: cat?.let { "Kucing #${it.id}" } ?: "Foto", style = MacatType.titleLg, color = Color.White)
+                        Text(cat?.displayName ?: "Foto", style = MacatType.titleLg, color = MacatPalette.Ink900)
                         Text(
                             SimpleDateFormat("d MMM yyyy · HH:mm", Locale.forLanguageTag("id")).format(Date(photo.takenAt)) +
                                 (spot?.let { " · " + spotName(it) } ?: ""),
-                            style = MacatType.caption, color = MacatPalette.Ink300, maxLines = 1,
+                            style = MacatType.caption, color = MacatPalette.Ink400, maxLines = 1,
                         )
                     }
                     if (cat != null) Text(
-                        "Lihat stiker ›", style = MacatType.labelSm, color = MacatPalette.Honey400,
+                        "Lihat kucing ›", style = MacatType.labelSm, color = MacatPalette.Green700,
                         modifier = Modifier.clickableNoRipple { onOpenSticker(cat.id) },
                     )
                 }

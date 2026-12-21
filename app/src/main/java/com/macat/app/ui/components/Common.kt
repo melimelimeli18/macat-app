@@ -52,18 +52,25 @@ import com.macat.app.ui.theme.MacatTheme
 import com.macat.app.ui.theme.MacatType
 import java.io.File
 
-/** Dot-grid background pattern (Ø 2.5 dp, 18 dp pitch). */
-fun Modifier.dotGrid(background: Color = MacatPalette.Cream100, dot: Color = MacatPalette.Cream200): Modifier =
+/**
+ * Dot-grid background pattern (Ø 2.8 dp, 18 dp pitch, Figma "Pattern / Dot Grid").
+ * The default is the plain mint page of the lime theme (no dots).
+ */
+fun Modifier.dotGrid(background: Color = MacatPalette.Mint, dot: Color = Color.Transparent): Modifier =
     this.drawBehind {
         drawRect(background)
-        val step = 18.dp.toPx(); val r = 1.25.dp.toPx()
-        var y = step / 2
+        if (dot.alpha == 0f) return@drawBehind
+        val step = 18.dp.toPx(); val r = 1.4.dp.toPx()
+        var y = r
         while (y < size.height) {
-            var x = step / 2
+            var x = r
             while (x < size.width) { drawCircle(dot, r, Offset(x, y)); x += step }
             y += step
         }
     }
+
+/** Lime header surface with the green dot grid. */
+fun Modifier.limeGrid(): Modifier = dotGrid(MacatPalette.Lime, MacatPalette.LimeDot)
 
 enum class MacoMood(@DrawableRes val res: Int) {
     Peek(R.drawable.maco_peek), Happy(R.drawable.maco_happy), Amazed(R.drawable.maco_amazed),
@@ -71,7 +78,7 @@ enum class MacoMood(@DrawableRes val res: Int) {
 }
 
 /**
- * MauMau the mascot. MVP: layered vector per mood (from Figma) + Compose "idle" breathing.
+ * Maco the mascot. MVP: layered vector per mood (from Figma) + Compose "idle" breathing.
  * Decorative by default (contentDescription = null).
  */
 @Composable
@@ -114,10 +121,10 @@ fun StickerBadge(path: String?, modifier: Modifier = Modifier, ring: Dp = 5.dp) 
 
 /** Transparent cat cut-out (sticker PNG): only the cat's body, no photo background. */
 @Composable
-fun StickerCutout(path: String?, modifier: Modifier = Modifier, contentDescription: String? = null) {
+fun StickerCutout(path: String?, modifier: Modifier = Modifier, contentDescription: String? = null, alignment: Alignment = Alignment.Center) {
     Box(modifier, contentAlignment = Alignment.Center) {
         if (path != null) {
-            AsyncImage(model = File(path), contentDescription = contentDescription, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            AsyncImage(model = File(path), contentDescription = contentDescription, contentScale = ContentScale.Fit, alignment = alignment, modifier = Modifier.fillMaxSize())
         } else {
             Icon(painterResource(R.drawable.ic_paw), null, tint = MacatPalette.Cream300, modifier = Modifier.size(28.dp))
         }
@@ -209,20 +216,6 @@ fun MacatBadge(text: String, bg: Color = MacatPalette.Orange400, fg: Color = Mac
     }
 }
 
-/** Onboarding page indicator: active = honey pill 24 dp. */
-@Composable
-fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(count) { i ->
-            val w by animateFloatAsState(if (i == current) 24f else 8f, MacatMotion.bouncy(), label = "dot")
-            Box(
-                Modifier.height(8.dp).width(w.dp)
-                    .background(if (i == current) MacatPalette.Honey400 else if (i < current) MacatPalette.Cream300 else MacatPalette.Cream200, CircleShape)
-            )
-        }
-    }
-}
-
 /** Candy progress bar (track sunken, green fill with a white highlight). */
 @Composable
 fun CandyProgress(progress: Float, label: String, modifier: Modifier = Modifier) {
@@ -231,7 +224,7 @@ fun CandyProgress(progress: Float, label: String, modifier: Modifier = Modifier)
         Box(Modifier.fillMaxWidth(p.coerceAtLeast(0.06f)).height(16.dp).background(MacatPalette.Green400, CircleShape)) {
             Box(Modifier.padding(horizontal = 6.dp, vertical = 4.dp).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.35f), CircleShape))
         }
-        Text(label, style = MacatType.caption, color = MacatPalette.Ink400, modifier = Modifier.align(Alignment.Center))
+        Text(label, style = MacatType.labelSm, color = MacatPalette.Ink500, modifier = Modifier.align(Alignment.Center))
     }
 }
 
@@ -274,18 +267,27 @@ fun Sparkle(modifier: Modifier = Modifier, size: Dp = 24.dp, delayMs: Int = 0, w
 
 /** Small tag-like label used on the camera ("Mencari kucing…"). */
 @Composable
-fun StatusPill(text: String, modifier: Modifier = Modifier, bg: Color = Color(0x99231A1F), fg: Color = MacatPalette.White, pawTint: Color = MacatPalette.Honey400) {
-    Row(
-        modifier.background(bg, CircleShape).padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.ic_paw), null, tint = pawTint, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(text, style = MacatType.labelMd, color = fg)
+fun StatusPill(
+    text: String,
+    modifier: Modifier = Modifier,
+    bg: Color = MacatPalette.White,
+    fg: Color = MacatPalette.Ink900,
+    pawTint: Color = MacatPalette.Honey400,
+    foot: Color = MacatPalette.Honey300,
+) {
+    ChunkySurface(modifier, color = bg, foot = foot, shape = CircleShape, depth = 3.dp) {
+        Row(
+            Modifier.padding(start = 12.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(R.drawable.ic_paw), null, tint = pawTint, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(text, style = MacatType.labelMd, color = fg)
+        }
     }
 }
 
-/** Title pill used by the standard top bar (white pill + MauMau head icon). */
+/** Title pill used by the standard top bar (white pill + Maco head icon). */
 @Composable
 fun TitlePill(title: String, modifier: Modifier = Modifier) {
     ChunkySurface(modifier, color = MacatPalette.White, foot = MacatPalette.Cream300, shape = CircleShape, depth = 3.dp) {
@@ -309,25 +311,6 @@ fun MacatTopBar(
         ChunkyIconButton(R.drawable.ic_arrow_left, "Kembali", onBack, Modifier.align(Alignment.CenterStart), kind = IconButtonKind.Honey)
         TitlePill(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp))
         if (action != null) Box(Modifier.align(Alignment.CenterEnd)) { action() }
-    }
-}
-
-@Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MacatType.titleLg, color = MacatPalette.Ink900, modifier = Modifier.weight(1f))
-        trailing?.invoke()
-    }
-}
-
-/** Header avatar: MauMau head in a white circle. */
-@Composable
-fun MacoAvatar(size: Dp = 48.dp, modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(size).background(MacatPalette.White, CircleShape).border(3.dp, MacatPalette.White, CircleShape).clip(CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(painterResource(R.drawable.maco_happy), null, Modifier.size(size * 0.82f).padding(top = 4.dp))
     }
 }
 

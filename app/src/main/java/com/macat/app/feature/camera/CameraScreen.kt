@@ -17,6 +17,8 @@ import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -99,6 +101,7 @@ import com.macat.app.ui.components.IconButtonKind
 import com.macat.app.ui.components.Maco
 import com.macat.app.ui.components.MacoMood
 import com.macat.app.ui.components.MacatBadge
+import com.macat.app.ui.components.MacatToast
 import com.macat.app.ui.components.Sparkle
 import com.macat.app.ui.components.SpeechBubble
 import com.macat.app.ui.components.StatusPill
@@ -123,6 +126,7 @@ fun CameraScreen(
     onOpenSticker: (Long) -> Unit,
     onOpenCats: () -> Unit,
     onStickerLanded: (Int) -> Unit,
+    onOpenPatPat: () -> Unit = {},
     vm: CameraViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -139,7 +143,7 @@ fun CameraScreen(
         if (!hasPermission) {
             CameraPermissionInline(onAllow = { permLauncher.launch(Manifest.permission.CAMERA) })
         } else {
-            CameraContent(vm, onOpenSticker, onOpenCats, onStickerLanded, onSettings = { showSettings = true })
+            CameraContent(vm, onOpenSticker, onOpenCats, onStickerLanded, onOpenPatPat, onSettings = { showSettings = true })
         }
         val state by vm.state.collectAsState()
         val hide = state.askLocation || state.phase is CameraPhase.NoCat
@@ -163,6 +167,7 @@ private fun CameraContent(
     onOpenSticker: (Long) -> Unit,
     onOpenCats: () -> Unit,
     onStickerLanded: (Int) -> Unit,
+    onOpenPatPat: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -178,6 +183,15 @@ private fun CameraContent(
     var zoom by remember { mutableFloatStateOf(1f) }
     var minZoom by remember { mutableFloatStateOf(1f) }
     var flash by remember { mutableIntStateOf(0) }
+    // Fish reward for the last catch; outlives the Done phase so it stays readable after the sticker flies off.
+    var fishToast by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.phase) {
+        val done = state.phase as? CameraPhase.Done ?: return@LaunchedEffect
+        val f = done.fish ?: return@LaunchedEffect
+        val limit = com.macat.app.data.PatPatStore.DAILY_REWARDS
+        fishToast = if (f.gained > 0) "Kucing tertangkap! +${f.gained} ikan (${f.rewardedToday}/$limit hari ini)"
+        else "Kucing tertangkap! Jatah ikan hari ini sudah habis ($limit/$limit)"
+    }
 
     val controller = remember {
         LifecycleCameraController(context).apply {
@@ -214,6 +228,43 @@ private fun CameraContent(
         runCatching { controller.enableTorch(flashOn) }
     }
     LaunchedEffect(zoom) { runCatching { controller.setZoomRatio(zoom) } }
+
+    // Tap-to-focus (PreviewView handles the tap): the centre reticle shrinks to show focus is locked,
+    // then eases back so the user knows they can tap again to refocus.
+    var focusEvent by remember { mutableStateOf(CameraController.TAP_TO_FOCUS_NOT_STARTED to 0) }
+    var focusLabel by remember { mutableStateOf<String?>(null) }
+    var focusLocked by remember { mutableStateOf(false) }
+    val reticleScale = remember { Animatable(1f) }
+    DisposableEffect(controller, lifecycleOwner) {
+        val observer = androidx.lifecycle.Observer<Int> { st -> focusEvent = st to focusEvent.second + 1 }
+        controller.tapToFocusState.observe(lifecycleOwner, observer)
+        onDispose { controller.tapToFocusState.removeObserver(observer) }
+    }
+    LaunchedEffect(focusEvent) {
+        when (focusEvent.first) {
+            CameraController.TAP_TO_FOCUS_STARTED -> {
+                focusLocked = false
+                focusLabel = "Memfokuskan…"
+                reticleScale.animateTo(0.88f, tween(160, easing = FastOutSlowInEasing))
+            }
+            CameraController.TAP_TO_FOCUS_FOCUSED, CameraController.TAP_TO_FOCUS_NOT_FOCUSED -> {
+                val ok = focusEvent.first == CameraController.TAP_TO_FOCUS_FOCUSED
+                if (ok) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                focusLocked = ok
+                focusLabel = if (ok) "Fokus! Ketuk lagi buat fokus ulang" else "Belum fokus. Ketuk lagi, ya"
+                reticleScale.animateTo(if (ok) 0.62f else 0.9f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+                delay(1800)
+                focusLocked = false
+                reticleScale.animateTo(1f, MacatMotion.bouncy())
+                focusLabel = null
+            }
+            CameraController.TAP_TO_FOCUS_FAILED -> {
+                focusLocked = false
+                focusLabel = null
+                reticleScale.animateTo(1f, MacatMotion.bouncy())
+            }
+        }
+    }
 
     // Haptic tick when a cat appears (once per change, not continuously).
     val detected = state.phase is CameraPhase.Searching && state.liveBox != null
@@ -267,8 +318,12 @@ private fun CameraContent(
         if (state.phase is CameraPhase.Searching) {
             val box = state.liveBox
             if (box == null) {
-                ScanReticle(Modifier.align(Alignment.TopCenter).padding(top = screenH * 0.286f).size(260.dp))
-                Text("Arahkan kamera ke kucing", style = MacatType.labelMd, color = Color.White, textAlign = TextAlign.Center,
+                ScanReticle(
+                    Modifier.align(Alignment.TopCenter).padding(top = screenH * 0.286f).size(260.dp)
+                        .graphicsLayer { scaleX = reticleScale.value; scaleY = reticleScale.value },
+                    color = if (focusLocked) MacatPalette.Honey300 else Color.White,
+                )
+                Text(focusLabel ?: "Arahkan kamera ke kucing", style = MacatType.labelMd, color = Color.White, textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = screenH * 0.286f + 278.dp))
             } else {
                 CatBox(box, front, screenW, screenH, (state.liveConfidence * 100).roundToInt())
@@ -280,18 +335,18 @@ private fun CameraContent(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChunkyIconButton(R.drawable.ic_flash, if (flashOn) "Flash nyala" else "Flash mati", { flashOn = !flashOn }, kind = IconButtonKind.Glass,
-                tint = if (flashOn) MacatPalette.Honey300 else Color.White)
+            ChunkyIconButton(R.drawable.ic_flash, if (flashOn) "Flash nyala" else "Flash mati", { flashOn = !flashOn }, kind = IconButtonKind.White,
+                tint = if (flashOn) MacatPalette.Honey500 else MacatPalette.Ink900)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 when (state.phase) {
                     is CameraPhase.Searching -> if (state.liveBox != null)
-                        StatusPill("Kucing terdeteksi!", bg = MacatPalette.Green400, pawTint = Color.White)
+                        StatusPill("Kucing terdeteksi!", bg = MacatPalette.Green400, fg = Color.White, pawTint = Color.White, foot = MacatPalette.Green500)
                     else StatusPill("Mencari kucing…")
                     is CameraPhase.Processing -> StatusPill("Memproses di HP · offline")
                     else -> {}
                 }
             }
-            ChunkyIconButton(R.drawable.ic_settings, "Pengaturan", onSettings, kind = IconButtonKind.Glass)
+            ChunkyIconButton(R.drawable.ic_settings, "Pengaturan", onSettings, kind = IconButtonKind.White)
         }
 
         // Bottom controls
@@ -315,17 +370,18 @@ private fun CameraContent(
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).border(3.dp, Color.White, RoundedCornerShape(14.dp))
-                        .background(MacatPalette.Cream200)
-                        .clickableNoRipple { latestStickerId?.let(onOpenSticker) ?: onOpenCats() },
+                com.macat.app.ui.components.ChunkySurface(
+                    Modifier.size(52.dp).clickableNoRipple { latestStickerId?.let(onOpenSticker) ?: onOpenCats() },
+                    color = Color.White, foot = MacatPalette.Green300, shape = RoundedCornerShape(14.dp), depth = 3.dp,
                 ) {
-                    if (latestThumb != null) AsyncImage(java.io.File(latestThumb!!), "Stiker terakhir", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Box(Modifier.fillMaxSize().padding(3.dp).clip(RoundedCornerShape(11.dp)).background(MacatPalette.Cream200)) {
+                        if (latestThumb != null) AsyncImage(java.io.File(latestThumb!!), "Stiker terakhir", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    }
                 }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Shutter(detected = detected, busy = state.phase !is CameraPhase.Searching, onClick = ::capture)
                 }
-                ChunkyIconButton(R.drawable.ic_flip_camera, "Balik kamera", { front = !front }, kind = IconButtonKind.Glass)
+                ChunkyIconButton(R.drawable.ic_flip_camera, "Balik kamera", { front = !front }, kind = IconButtonKind.White)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -336,7 +392,15 @@ private fun CameraContent(
                 onOpen = { done.stickers.firstOrNull()?.let { onOpenSticker(it.id) }; vm.reset() },
                 onLanded = { onStickerLanded(done.stickers.size); vm.reset() })
         }
-        (state.phase as? CameraPhase.NoCat)?.let {
+        fishToast?.let { msg ->
+            MacatToast(
+                msg, onDismiss = { fishToast = null },
+                modifier = Modifier.statusBarsPadding().padding(top = 70.dp, start = 16.dp, end = 16.dp),
+                actionText = "PatPat", onAction = onOpenPatPat, millis = 4500,
+                leading = { Maco(MacoMood.Amazed, width = 34.dp) },
+            )
+        }
+        if (!state.askLocation) (state.phase as? CameraPhase.NoCat)?.let {
             NoCatSheet(onRetry = vm::reset, onManual = vm::processManually, onCancel = vm::discardPhoto, modifier = Modifier.align(Alignment.BottomCenter))
         }
         (state.phase as? CameraPhase.Failed)?.let { f ->
@@ -355,10 +419,10 @@ private fun CameraContent(
 
 /** Corner-bracket reticle shown while searching. */
 @Composable
-private fun ScanReticle(modifier: Modifier) {
+private fun ScanReticle(modifier: Modifier, color: Color = Color.White) {
     Canvas(modifier) {
         val s = size.minDimension; val l = s * 0.18f; val w = 5.dp.toPx(); val r = 18.dp.toPx()
-        val c = Color.White
+        val c = color
         fun corner(x: Float, y: Float, dx: Float, dy: Float) {
             val path = androidx.compose.ui.graphics.Path().apply {
                 moveTo(x, y + dy * l); lineTo(x, y + dy * r)
@@ -410,7 +474,8 @@ private fun CatBox(box: android.graphics.RectF, mirrored: Boolean, screenW: Dp, 
 @Composable
 private fun ZoomPill(zoom: Float, hasUltraWide: Boolean, onZoom: (Float) -> Unit, modifier: Modifier) {
     val stops = buildList { if (hasUltraWide) add(0.5f); add(1f); add(2f) }
-    Row(modifier.background(Color(0x66231A1F), CircleShape).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    com.macat.app.ui.components.ChunkySurface(modifier, color = Color.White, foot = MacatPalette.Cream300, shape = CircleShape, depth = 3.dp) {
+    Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         stops.forEach { z ->
             val active = zoom == z
             Box(
@@ -418,10 +483,10 @@ private fun ZoomPill(zoom: Float, hasUltraWide: Boolean, onZoom: (Float) -> Unit
                     .clickableNoRipple { onZoom(z) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (z == 0.5f) ".5" else "${z.toInt()}x", style = MacatType.labelSm,
-                    color = if (active) MacatPalette.Ink900 else Color.White)
+                Text(if (z == 0.5f) ".5" else "${z.toInt()}x", style = MacatType.labelSm, color = MacatPalette.Ink900)
             }
         }
+    }
     }
 }
 
@@ -465,7 +530,7 @@ private fun ProcessingCard(step: ProcessStep, modifier: Modifier) {
         ProcessStep.CUTTING to "Lagi motong bulunya…",
         ProcessStep.SHINING to "Lagi nambah kilau…",
     )
-    ChunkyCard(modifier.fillMaxWidth(), color = MacatPalette.Cream50) {
+    ChunkyCard(modifier.fillMaxWidth(), color = MacatPalette.White) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Maco(MacoMood.Peek, width = 64.dp)
             Spacer(Modifier.width(12.dp))
@@ -506,7 +571,7 @@ private fun StickerDoneOverlay(
         fly.animateTo(1f, tween(MacatMotion.Playful, easing = FastOutSlowInEasing))
         onLanded()
     }
-    val startSize = 200.dp
+    val startSize = 260.dp
     // Target = "My Cats" tab icon (2nd tab in the floating nav).
     val navInset = with(LocalDensity.current) { androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(this).toDp() }
     val targetX = 16.dp + (screenW - 32.dp) / com.macat.app.ui.components.MainTab.entries.size * 1.5f
@@ -522,21 +587,20 @@ private fun StickerDoneOverlay(
     Box(Modifier.fillMaxSize()) {
         if (t < 0.05f) {
             Text(
-                "Stiker jadi!",
+                "Kucing tertangkap!",
                 style = MacatType.display.copy(fontWeight = FontWeight.Bold),
                 color = Color.White,
                 modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 96.dp)
                     .graphicsLayer { scaleX = enter.value; scaleY = enter.value },
             )
-            Maco(MacoMood.Amazed, Modifier.align(Alignment.CenterStart).padding(start = 12.dp, top = 140.dp), width = 90.dp)
+            Maco(MacoMood.Amazed, Modifier.align(Alignment.CenterStart).padding(start = 16.dp, top = 220.dp), width = 96.dp)
         }
         Box(
             Modifier.offset(x = x - size / 2, y = y - size / 2).size(size)
                 .graphicsLayer { scaleX = enter.value; scaleY = enter.value; rotationZ = -8f * t + sticker.rotation * (1 - t) }
                 .clickableNoRipple(onOpen),
         ) {
-            Box(Modifier.fillMaxSize().background(MacatPalette.Honey100, CircleShape))
-            StickerCutout(sticker.filePath, Modifier.fillMaxSize().padding(size * 0.08f))
+            StickerCutout(sticker.filePath, Modifier.fillMaxSize())
             if (t < 0.05f) {
                 Sparkle(Modifier.align(Alignment.TopEnd).offset(x = 20.dp, y = (-10).dp), size = 34.dp)
                 Sparkle(Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = 30.dp), size = 22.dp, delayMs = 200)
@@ -552,9 +616,9 @@ private fun StickerDoneOverlay(
 @Composable
 private fun NoCatSheet(onRetry: () -> Unit, onManual: () -> Unit, onCancel: () -> Unit, modifier: Modifier) {
     BottomOverlaySheet(modifier) {
-        Maco(MacoMood.Sad, width = 140.dp)
+        com.macat.app.ui.components.MacoInBed(190.dp, mood = MacoMood.Sad)
         Spacer(Modifier.height(16.dp))
-        Text("Hmm, MauMau nggak nemu kucing", style = MacatType.titleLg.copy(fontSize = 22.sp), color = MacatPalette.Ink900, textAlign = TextAlign.Center)
+        Text("Hmm, Maco nggak nemu kucing", style = MacatType.headlineMd, color = MacatPalette.Ink900, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(
             "Fotonya tetap tersimpan di Galeri. Coba dekati kucingnya, atau proses manual kalau kucingnya ngumpet.",
@@ -562,9 +626,9 @@ private fun NoCatSheet(onRetry: () -> Unit, onManual: () -> Unit, onCancel: () -
         )
         Spacer(Modifier.height(16.dp))
         ChunkyButton("Coba Lagi", onRetry, Modifier.fillMaxWidth())
-        Spacer(Modifier.height(8.dp))
-        ChunkyButton("Proses Manual", onManual, Modifier.fillMaxWidth(), kind = ButtonKind.Soft, height = 48.dp, textStyle = MacatType.labelMd)
-        TextAction("Gajadi Foto", onCancel)
+        Spacer(Modifier.height(10.dp))
+        ChunkyButton("Gajadi Foto", onCancel, Modifier.fillMaxWidth(), kind = ButtonKind.Soft, height = 48.dp, textStyle = MacatType.labelMd)
+        TextAction("Proses manual", onManual)
     }
 }
 
@@ -574,8 +638,8 @@ private fun LocationAskSheet(onAllow: () -> Unit, onLater: () -> Unit) {
     Box(Modifier.fillMaxSize().background(MacatPalette.Ink900.copy(alpha = 0.4f)).clickableNoRipple(onLater)) {
         BottomOverlaySheet(Modifier.align(Alignment.BottomCenter).clickableNoRipple {}) {
             Box {
-                Maco(MacoMood.Peek, width = 140.dp)
-                Box(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-6).dp)) {
+                com.macat.app.ui.components.MacoInBed(190.dp, mood = MacoMood.Curious)
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 44.dp, y = (-4).dp)) {
                     androidx.compose.foundation.Image(painterResource(R.drawable.pin_single), null, Modifier.size(48.dp, 61.dp))
                     MacatBadge("1", modifier = Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp))
                 }
@@ -600,11 +664,11 @@ private fun BottomOverlaySheet(modifier: Modifier, content: @Composable androidx
     LaunchedEffect(Unit) { y.animateTo(0f, MacatMotion.playful()) }
     Column(
         modifier.fillMaxWidth().graphicsLayer { translationY = y.value }
-            .background(MacatPalette.Cream50, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(MacatPalette.White, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.padding(vertical = 12.dp).size(40.dp, 5.dp).background(MacatPalette.Cream300, CircleShape))
+        Box(Modifier.padding(vertical = 12.dp).size(40.dp, 5.dp).background(MacatPalette.Green300, CircleShape))
         content()
     }
 }
@@ -620,7 +684,7 @@ private fun CameraPermissionInline(onAllow: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Text("Kamera belum diizinkan", style = MacatType.titleLg, color = MacatPalette.Ink900)
         Spacer(Modifier.height(8.dp))
-        Text("MauMau butuh kamera buat memotret kucing. Fotonya cuma disimpan di HP kamu.",
+        Text("Maco butuh kamera buat memotret kucing. Fotonya cuma disimpan di HP kamu.",
             style = MacatType.bodyMd, color = MacatPalette.Ink500, textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         ChunkyButton("Izinkan Kamera", onAllow, Modifier.fillMaxWidth())

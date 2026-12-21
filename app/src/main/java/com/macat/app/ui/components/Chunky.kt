@@ -28,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -60,6 +62,9 @@ fun ChunkySurface(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     contentAlignment: Alignment = Alignment.Center,
+    /** Soft blurred drop shadow under the foot (Figma: 0 16 24 #12702E33 on the mint page). */
+    glow: Color = Color.Transparent,
+    glowElevation: Dp = 10.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -87,6 +92,7 @@ fun ChunkySurface(
                 Modifier
                     .matchParentSize()
                     .offset { IntOffset(0, depth.roundToPx()) }
+                    .then(if (glow.alpha > 0f) Modifier.shadow(glowElevation, shape, clip = false, ambientColor = glow, spotColor = glow) else Modifier)
                     .background(foot, shape)
             )
         }
@@ -109,9 +115,11 @@ enum class ButtonKind(val fill: Color, val foot: Color, val content: Color) {
     Primary(MacatPalette.Green400, MacatPalette.Green500, MacatPalette.White),
     Strong(MacatPalette.Ink900, MacatPalette.ShadowInk, MacatPalette.White),
     Brand(MacatPalette.Honey400, MacatPalette.Honey500, MacatPalette.Ink900),
-    Soft(MacatPalette.White, MacatPalette.Cream300, MacatPalette.Ink900),
+    Soft(MacatPalette.White, MacatPalette.Green300, MacatPalette.Ink900),
     Danger(MacatPalette.Cherry, MacatPalette.Cherry600, MacatPalette.White),
-    Light(MacatPalette.White, MacatPalette.Cream300, MacatPalette.Ink900),
+    Light(MacatPalette.White, MacatPalette.Green300, MacatPalette.Ink900),
+    /** White with a cream foot (sheets on white backgrounds). */
+    Cream(MacatPalette.White, MacatPalette.Cream300, MacatPalette.Ink900),
 }
 
 @Composable
@@ -155,13 +163,10 @@ fun ChunkyButton(
     }
 }
 
-/** Ink "Strong" button (no sparkle/emoji decoration). */
-@Composable
-fun SparkleButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: ButtonKind = ButtonKind.Strong, enabled: Boolean = true) =
-    ChunkyButton(text, onClick, modifier, kind, enabled = enabled)
-
 enum class IconButtonKind(val fill: Color, val foot: Color, val tint: Color, val depth: Dp) {
-    White(MacatPalette.White, MacatPalette.Cream300, MacatPalette.Ink900, 3.dp),
+    White(MacatPalette.White, MacatPalette.Green300, MacatPalette.Ink900, 3.dp),
+    /** White with a cream foot (e.g. the My Cats header gallery button). */
+    Cream(MacatPalette.White, MacatPalette.Cream300, MacatPalette.Ink900, 3.dp),
     Honey(MacatPalette.Honey400, MacatPalette.Honey500, MacatPalette.Ink900, 3.dp),
     Danger(MacatPalette.Cherry, MacatPalette.Cherry600, MacatPalette.White, 3.dp),
     /** Translucent dark button used over the camera preview. */
@@ -179,14 +184,17 @@ fun ChunkyIconButton(
     size: Dp = 48.dp,
     iconSize: Dp = 24.dp,
     tint: Color? = kind.tint,
+    enabled: Boolean = true,
 ) {
     ChunkySurface(
-        modifier = modifier.size(size + kind.depth).semantics { if (contentDescription != null) this.contentDescription = contentDescription },
+        modifier = modifier.size(size + kind.depth).alpha(if (enabled) 1f else 0.4f)
+            .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
         color = kind.fill,
         foot = kind.foot,
         shape = RoundedCornerShape(16.dp),
         depth = kind.depth,
         onClick = onClick,
+        enabled = enabled,
     ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             if (tint != null) Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(iconSize))
@@ -195,19 +203,22 @@ fun ChunkyIconButton(
     }
 }
 
-/** Static card: cream surface, R20, foot cream-300. */
+/** Static card: white surface, R24, green-300 foot + soft green shadow (lime theme). */
 @Composable
 fun ChunkyCard(
     modifier: Modifier = Modifier,
-    color: Color = MacatPalette.Cream50,
-    radius: Dp = 20.dp,
-    depth: Dp = 4.dp,
+    color: Color = MacatPalette.White,
+    radius: Dp = 24.dp,
+    depth: Dp = 5.dp,
     onClick: (() -> Unit)? = null,
+    foot: Color = MacatPalette.Green300,
+    glow: Color = MacatPalette.GreenGlow,
     content: @Composable BoxScope.() -> Unit,
 ) = ChunkySurface(
     modifier = modifier,
     color = color,
-    foot = MacatPalette.Cream300,
+    foot = foot,
+    glow = glow,
     shape = RoundedCornerShape(radius),
     depth = depth,
     onClick = onClick,
