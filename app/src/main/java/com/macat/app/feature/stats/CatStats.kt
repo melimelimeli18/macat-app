@@ -85,8 +85,9 @@ object StatsImage {
         val w = 1080; val h = 1350
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
-        val title = ResourcesCompat.getFont(context, R.font.fredoka) ?: Typeface.DEFAULT_BOLD
-        val body = ResourcesCompat.getFont(context, R.font.nunito) ?: Typeface.DEFAULT
+        val title = ResourcesCompat.getFont(context, R.font.fredoka_bold) ?: Typeface.DEFAULT_BOLD
+        val body = ResourcesCompat.getFont(context, R.font.nunito_semibold) ?: Typeface.DEFAULT
+        val bodyBold = ResourcesCompat.getFont(context, R.font.nunito_bold) ?: Typeface.DEFAULT_BOLD
         val ink = MacatPalette.Ink900.toArgb()
         cv.drawColor(MacatPalette.Honey400.toArgb())
         // Dot grid like the app background.
@@ -94,7 +95,7 @@ object StatsImage {
         var y = 24f
         while (y < h) { var x = 24f; while (x < w) { cv.drawCircle(x, y, 4f, dot); x += 48f }; y += 48f }
 
-        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = Typeface.create(title, Typeface.BOLD) }
+        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = title }
         text.textSize = 96f
         cv.drawText("Statistik Kucingku", 80f, 200f, text)
         val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MacatPalette.Ink700.toArgb(); typeface = body; textSize = 42f }
@@ -104,10 +105,10 @@ object StatsImage {
             val r = RectF(left, top, right, top + height)
             cv.drawRoundRect(RectF(r.left, r.top + 14f, r.right, r.bottom + 14f), 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MacatPalette.Honey600.toArgb() })
             cv.drawRoundRect(r, 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill })
-            val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MacatPalette.Ink500.toArgb(); typeface = Typeface.create(body, Typeface.BOLD); textSize = 44f }
+            val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MacatPalette.Ink500.toArgb(); typeface = bodyBold; textSize = 44f }
             cv.drawText(label, r.left + 48f, r.top + 90f, lp)
             if (valueSize > 0f) {
-                val vp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = Typeface.create(title, Typeface.BOLD); textSize = valueSize }
+                val vp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = title; textSize = valueSize }
                 cv.drawText(value.toString(), r.left + 44f, r.bottom - 52f, vp)
             }
         }
@@ -117,9 +118,9 @@ object StatsImage {
         card(720f, 280f, 560f, 1000f, "Tahun ini", s.year, white, 140f)
         card(1050f, 180f, 80f, 1000f, "Total semua", s.total, MacatPalette.Cream50.toArgb(), 0f)
         // Total value right-aligned inside its slim card.
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = Typeface.create(title, Typeface.BOLD); textSize = 96f; textAlign = Paint.Align.RIGHT }
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = title; textSize = 96f; textAlign = Paint.Align.RIGHT }
         cv.drawText(s.total.toString(), 952f, 1175f, tp)
-        val foot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MacatPalette.Ink700.toArgb(); typeface = Typeface.create(body, Typeface.BOLD); textSize = 36f; textAlign = Paint.Align.CENTER }
+        val foot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MacatPalette.Ink700.toArgb(); typeface = bodyBold; textSize = 36f; textAlign = Paint.Align.CENTER }
         cv.drawText("dibuat dengan MaCat", w / 2f, 1310f, foot)
 
         val dir = File(context.cacheDir, "share").apply { mkdirs() }

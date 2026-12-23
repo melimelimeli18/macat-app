@@ -30,15 +30,10 @@ class CollageRenderer(private val context: Context) {
 
     private val thumbCache = ConcurrentHashMap<String, Bitmap>()
 
-    private val titleFace: Typeface by lazy { fontWeight(R.font.fredoka, 700) }
-    private val footerFace: Typeface by lazy { fontWeight(R.font.nunito, 800) }
+    private val titleFace: Typeface by lazy { font(R.font.fredoka_bold) }
+    private val footerFace: Typeface by lazy { font(R.font.nunito_extrabold) }
 
-    /** Variable font instance at [weight] (wght axis), via a cached copy of the font file. */
-    private fun fontWeight(res: Int, weight: Int): Typeface = runCatching {
-        val file = java.io.File(context.cacheDir, "font_$res.ttf")
-        if (!file.exists()) context.resources.openRawResource(res).use { i -> file.outputStream().use { i.copyTo(it) } }
-        Typeface.Builder(file).setFontVariationSettings("'wght' $weight").build()
-    }.getOrNull() ?: ResourcesCompat.getFont(context, res) ?: Typeface.DEFAULT_BOLD
+    private fun font(res: Int): Typeface = ResourcesCompat.getFont(context, res) ?: Typeface.DEFAULT_BOLD
 
     private fun thumb(path: String): Bitmap? = thumbCache[path] ?: BitmapFactory.decodeFile(path)?.also { thumbCache[path] = it }
 

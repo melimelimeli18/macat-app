@@ -1,33 +1,28 @@
 package com.macat.app.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.macat.app.R
 
-@OptIn(ExperimentalTextApi::class)
-private fun variable(res: Int, weight: Int) = Font(
-    resId = res,
-    weight = FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
-
-/** Fredoka (display & headings) and Nunito (body), bundled as variable fonts. */
+/**
+ * Fredoka (display & headings) and Nunito (body), bundled as one static file per weight.
+ * Not variable fonts: those need the device to apply the wght axis at runtime, and without it
+ * the text drops to the files' default weight (Nunito 200, Fredoka 300).
+ */
 val Fredoka = FontFamily(
-    variable(R.font.fredoka, 500),
-    variable(R.font.fredoka, 600),
-    variable(R.font.fredoka, 700),
+    Font(R.font.fredoka_medium, FontWeight(500)),
+    Font(R.font.fredoka_semibold, FontWeight(600)),
+    Font(R.font.fredoka_bold, FontWeight(700)),
 )
 val Nunito = FontFamily(
-    variable(R.font.nunito, 400),
-    variable(R.font.nunito, 600),
-    variable(R.font.nunito, 700),
-    variable(R.font.nunito, 800),
+    Font(R.font.nunito_regular, FontWeight(400)),
+    Font(R.font.nunito_semibold, FontWeight(600)),
+    Font(R.font.nunito_bold, FontWeight(700)),
+    Font(R.font.nunito_extrabold, FontWeight(800)),
 )
 
 /** Type scale (DESIGN_SYSTEM.md §5.2). */
