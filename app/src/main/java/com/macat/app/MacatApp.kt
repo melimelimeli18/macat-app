@@ -33,6 +33,9 @@ class AppContainer(context: Context) {
 
     /** Full-screen overlays (e.g. "no cat found" sheet) hide the floating nav. */
     val navHidden = MutableStateFlow(false)
+
+    /** "Nanti saja" on the camera's location popup: don't ask again until the app is restarted. */
+    var locationAskSnoozed = false
 }
 
 class MacatApp : Application() {

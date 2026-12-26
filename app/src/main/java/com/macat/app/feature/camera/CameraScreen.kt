@@ -1,12 +1,18 @@
 package com.macat.app.feature.camera
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.net.Uri
 import android.provider.MediaStore
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -58,6 +64,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +90,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
@@ -121,6 +130,12 @@ import kotlin.math.roundToInt
 /** Space reserved at the bottom for the floating nav (72 + margins). */
 private val NavSpace = 96.dp
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 @Composable
 fun CameraScreen(
     onOpenSticker: (Long) -> Unit,
@@ -134,8 +149,28 @@ fun CameraScreen(
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasPermission = it }
+    val scope = rememberCoroutineScope()
+    fun canExplainLocation() = context.findActivity()
+        ?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.ACCESS_COARSE_LOCATION) } ?: false
+    var couldExplain by rememberSaveable { mutableStateOf(false) }
     val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
-        vm.answerLocation(res.values.any { it })
+        when {
+            res.values.any { it } -> vm.onLocationGranted()
+            // No rationale before or after: Android didn't show its dialog, so offer the settings page instead.
+            !couldExplain && !canExplainLocation() -> vm.onLocationBlocked()
+            else -> vm.snoozeLocation()
+        }
+    }
+    val appSettingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (context.container.location.hasPermission()) vm.onLocationGranted()
+    }
+    val turnOnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
+        if (res.resultCode == Activity.RESULT_OK) vm.checkLocation() else vm.snoozeLocation()
+    }
+    // Every time the camera is shown (tab opened, or back from another app/settings).
+    if (hasPermission) LifecycleResumeEffect(vm) {
+        vm.checkLocation()
+        onPauseOrDispose { }
     }
     var showSettings by remember { mutableStateOf(false) }
 
@@ -146,15 +181,29 @@ fun CameraScreen(
             CameraContent(vm, onOpenSticker, onOpenCats, onStickerLanded, onOpenPatPat, onSettings = { showSettings = true })
         }
         val state by vm.state.collectAsState()
-        val hide = state.askLocation || state.phase is CameraPhase.NoCat
+        val hide = state.askLocation != null || state.phase is CameraPhase.NoCat
         LaunchedEffect(hide) { context.container.navHidden.value = hide }
         DisposableEffect(Unit) { onDispose { context.container.navHidden.value = false } }
-        if (state.askLocation) {
+        state.askLocation?.let { ask ->
             LocationAskSheet(
+                ask,
                 onAllow = {
-                    locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    when (ask) {
+                        LocationAsk.PERMISSION -> {
+                            couldExplain = canExplainLocation()
+                            locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }
+                        LocationAsk.APP_SETTINGS -> appSettingsLauncher.launch(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                        )
+                        LocationAsk.DEVICE_OFF -> scope.launch {
+                            val dialog = context.container.location.turnOnDialog()
+                            if (dialog != null) turnOnLauncher.launch(IntentSenderRequest.Builder(dialog).build())
+                            else context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                        }
+                    }
                 },
-                onLater = { vm.answerLocation(false) },
+                onLater = vm::snoozeLocation,
             )
         }
     }
@@ -400,7 +449,7 @@ private fun CameraContent(
                 leading = { MauMau(MauMauMood.Amazed, width = 34.dp) },
             )
         }
-        if (!state.askLocation) (state.phase as? CameraPhase.NoCat)?.let {
+        if (state.askLocation == null) (state.phase as? CameraPhase.NoCat)?.let {
             NoCatSheet(onRetry = vm::reset, onManual = vm::processManually, onCancel = vm::discardPhoto, modifier = Modifier.align(Alignment.BottomCenter))
         }
         (state.phase as? CameraPhase.Failed)?.let { f ->
@@ -632,9 +681,9 @@ private fun NoCatSheet(onRetry: () -> Unit, onManual: () -> Unit, onCancel: () -
     }
 }
 
-/** 19 Izin Lokasi — appears once after the first shot. */
+/** 19 Izin Lokasi — appears when the camera opens while location is not available. */
 @Composable
-private fun LocationAskSheet(onAllow: () -> Unit, onLater: () -> Unit) {
+private fun LocationAskSheet(ask: LocationAsk, onAllow: () -> Unit, onLater: () -> Unit) {
     Box(Modifier.fillMaxSize().background(MacatPalette.Ink900.copy(alpha = 0.4f)).clickableNoRipple(onLater)) {
         BottomOverlaySheet(Modifier.align(Alignment.BottomCenter).clickableNoRipple {}) {
             Box {
@@ -645,14 +694,28 @@ private fun LocationAskSheet(onAllow: () -> Unit, onLater: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Text("Mau ingat di mana kamu ketemu kucing?", style = MacatType.headlineMd, color = MacatPalette.Ink900, textAlign = TextAlign.Center)
+            Text(
+                if (ask == LocationAsk.DEVICE_OFF) "Lokasi HP kamu lagi mati" else "Mau ingat di mana kamu ketemu kucing?",
+                style = MacatType.headlineMd, color = MacatPalette.Ink900, textAlign = TextAlign.Center,
+            )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Lokasi cuma disimpan di HP kamu, nggak dikirim ke mana-mana, dan nggak ikut di kolase yang kamu bagikan.",
+                when (ask) {
+                    LocationAsk.PERMISSION -> "Izinkan lokasi supaya kucing hasil buruanmu muncul di Peta Kucing. Lokasi cuma disimpan di HP kamu dan nggak ikut di kolase."
+                    LocationAsk.APP_SETTINGS -> "Izin lokasi MaCat diblokir. Buka Pengaturan > Izin > Lokasi, lalu izinkan supaya kucing hasil buruanmu muncul di Peta Kucing."
+                    LocationAsk.DEVICE_OFF -> "Nyalakan lokasi supaya kucing hasil buruanmu muncul di Peta Kucing. Lokasi cuma disimpan di HP kamu dan nggak ikut di kolase."
+                },
                 style = MacatType.bodyMd, color = MacatPalette.Ink500, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
-            ChunkyButton("Izinkan Lokasi", onAllow, Modifier.fillMaxWidth())
+            ChunkyButton(
+                when (ask) {
+                    LocationAsk.PERMISSION -> "Izinkan Lokasi"
+                    LocationAsk.APP_SETTINGS -> "Buka Pengaturan"
+                    LocationAsk.DEVICE_OFF -> "Nyalakan Lokasi"
+                },
+                onAllow, Modifier.fillMaxWidth(),
+            )
             TextAction("Nanti saja", onLater)
         }
     }

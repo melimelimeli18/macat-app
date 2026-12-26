@@ -3,11 +3,16 @@ package com.macat.app.location
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import com.google.android.gms.common.api.ResolvableApiException
+import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.tasks.await
@@ -27,6 +32,27 @@ class LocationProvider(private val context: Context) {
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** The phone's own location switch (quick settings), independent of the app permission. */
+    fun isDeviceLocationOn(): Boolean =
+        LocationManagerCompat.isLocationEnabled(context.getSystemService(Context.LOCATION_SERVICE) as LocationManager)
+
+    /** System "turn on location" dialog from Play Services, or null when it can't be offered (open settings instead). */
+    suspend fun turnOnDialog(): IntentSender? {
+        val request = LocationSettingsRequest.Builder()
+            .addLocationRequest(LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 10_000).build())
+            .setAlwaysShow(true)
+            .build()
+        return try {
+            // Don't leave the button dead if Play Services hangs.
+            withTimeoutOrNull(3_000) { LocationServices.getSettingsClient(context).checkLocationSettings(request).await() }
+            null
+        } catch (e: ResolvableApiException) {
+            e.resolution.intentSender
+        } catch (e: com.google.android.gms.common.api.ApiException) {
+            null
+        }
+    }
 
     /** Current fix within 2 s (accuracy <= 100 m preferred), else last known, else null. */
     @SuppressLint("MissingPermission")

@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 sealed interface CameraPhase {
     data object Searching : CameraPhase
@@ -35,11 +37,21 @@ sealed interface CameraPhase {
     data class Failed(val message: String) : CameraPhase
 }
 
+/** What is still missing before a photo can be placed on the cat map. */
+enum class LocationAsk {
+    /** The app has no location permission yet. */
+    PERMISSION,
+    /** Android no longer shows the permission dialog; only the app settings page can grant it. */
+    APP_SETTINGS,
+    /** Permission is fine, but the phone's location switch is off. */
+    DEVICE_OFF,
+}
+
 data class CameraUiState(
     val phase: CameraPhase = CameraPhase.Searching,
     val liveConfidence: Float = 0f,
     val liveBox: RectF? = null,
-    val askLocation: Boolean = false,
+    val askLocation: LocationAsk? = null,
 )
 
 class CameraViewModel(app: Application) : AndroidViewModel(app) {
@@ -73,8 +85,6 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val photoId = c.repo.registerPhoto(uri, PhotoSource.CAMERA, location, LocationSource.GPS)
             runPipeline(photoId, uri, force = false)
-            val s = c.settings.current()
-            if (!s.locationAsked) _state.update { it.copy(askLocation = true) }
         }
     }
 
@@ -110,10 +120,44 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     fun reset() = _state.update { it.copy(phase = CameraPhase.Searching, liveConfidence = 0f, liveBox = null) }
 
-    fun answerLocation(enabled: Boolean) {
-        _state.update { it.copy(askLocation = false) }
-        viewModelScope.launch { if (enabled) c.settings.setLocationEnabled(true) else c.settings.setLocationAsked() }
+    private val locationMutex = Mutex()
+
+    /** Called whenever the camera is shown: pops up the location sheet if photos can't be put on the map. */
+    fun checkLocation() {
+        viewModelScope.launch { locationMutex.withLock { refreshLocationAsk() } }
     }
 
-    fun dismissLocationAsk() = _state.update { it.copy(askLocation = false) }
+    private suspend fun refreshLocationAsk() {
+        val s = c.settings.current()
+        val granted = c.location.hasPermission()
+        // Permission granted but the toggle is off = the user switched off "Catat lokasi foto" on purpose.
+        val optedOut = granted && s.locationAsked && !s.locationEnabled
+        val ask = when {
+            c.locationAskSnoozed || optedOut -> null
+            !granted -> _state.value.askLocation?.takeIf { it == LocationAsk.APP_SETTINGS } ?: LocationAsk.PERMISSION
+            !s.locationEnabled -> LocationAsk.PERMISSION
+            !c.location.isDeviceLocationOn() -> LocationAsk.DEVICE_OFF
+            else -> null
+        }
+        // Never cover a photo that is being processed; closing the sheet is always fine.
+        _state.update { if (ask == null || it.phase is CameraPhase.Searching) it.copy(askLocation = ask) else it }
+    }
+
+    /** Permission granted from the popup: start tagging photos, then check the phone's location switch. */
+    fun onLocationGranted() {
+        viewModelScope.launch {
+            locationMutex.withLock {
+                c.settings.setLocationEnabled(true)
+                refreshLocationAsk()
+            }
+        }
+    }
+
+    fun onLocationBlocked() = _state.update { it.copy(askLocation = LocationAsk.APP_SETTINGS) }
+
+    /** "Nanti saja", or the system dialog was declined: the camera keeps working without location. */
+    fun snoozeLocation() {
+        c.locationAskSnoozed = true
+        _state.update { it.copy(askLocation = null) }
+    }
 }

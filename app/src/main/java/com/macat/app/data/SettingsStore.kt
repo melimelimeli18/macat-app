@@ -53,7 +53,6 @@ class SettingsStore(private val context: Context) {
         it[Keys.locationEnabled] = enabled
         it[Keys.locationAsked] = true
     }
-    suspend fun setLocationAsked() = context.dataStore.edit { it[Keys.locationAsked] = true }
     suspend fun setApproximate(value: Boolean) = context.dataStore.edit { it[Keys.approximate] = value }
     suspend fun setStickerOutline(value: Boolean) = context.dataStore.edit { it[Keys.outline] = value }
 
